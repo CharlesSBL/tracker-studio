@@ -28,7 +28,7 @@ describe("integration: shell + views render without runtime errors", () => {
     expect(btn).toBeTruthy();
     const href = btn.getAttribute("href");
     expect(href).toBe(`${win.location.origin}/forum/viewtopic.php?t=6452965`);
-    expect(RT.parser.detectRoute(href)).toBe("topic");
+    expect(RT.parser.detectRoute(href)).toBe("support");
     expect(btn.querySelector(".rt-support-label").textContent).toBe(RT.t("support"));
   });
 
@@ -37,20 +37,30 @@ describe("integration: shell + views render without runtime errors", () => {
       <div id="topic-title">Помощь Рутрекеру | Донаты | Donations</div>
       <table id="topic_main">
         <tbody id="post_1"><tr><td class="poster_info"><p class="nick nick-author">admin</p></td>
-          <td><div class="post_body"><p>Друзья!</p><p><b>BTC bc1qte437aad8t0qy2whfcfysrn72qzg4g0nfmypug</b></p><p><b>ETH 0x08FfbD97009803a2454bFcC1AeA2951bb636Bfdf2</b></p></div></td></tr></tbody>
-      </table>
-      <a class="dl-topic" href="dl.php?t=6452965">dl</a>`,
+          <td><div class="post_body"><b>BTC bc1qte437aad8t0qy2whfcfysrn72qzg4g0nfmypug</b><br>
+            <b>ETH 0x08FfbD97009803a2454bFcC1AeA2951bb636Bfdf2</b><br>
+            <b>USDT(TRC20) TTTTTestAddressForTronNeverSendFunds</b><br>
+            <b>USDT(ERC20) 0x0000000000000000000000000000000000000000</b></div></td></tr></tbody>
+        <tbody id="post_2"><tr><td><div class="post_body">LTC anotherTestAddressInAComment00</div></td></tr></tbody>
+      </table>`,
       "https://rutracker.org/forum/viewtopic.php?t=6452965");
-    expect(() => RT.views.render("topic", doc, "https://rutracker.org/forum/viewtopic.php?t=6452965")).not.toThrow();
+    const url = "https://rutracker.org/forum/viewtopic.php?t=6452965";
+    expect(() => RT.views.render(RT.parser.detectRoute(url), doc, url)).not.toThrow();
     const main = RT.shell.getMainEl();
     expect(main.querySelector(".rt-donate-page")).toBeTruthy();
     expect(main.querySelector(".rt-tabs")).toBe(null);
     expect(main.querySelector(".rt-media-grid")).toBe(null);
-    expect(main.querySelectorAll(".rt-donate-row").length).toBe(2);
-    expect(main.querySelectorAll(".rt-donate-chip").length).toBe(2);
+    expect(main.querySelectorAll(".rt-donate-row").length).toBe(4);
+    expect(main.querySelectorAll(".rt-donate-chip").length).toBe(4);
     expect(main.querySelector(".rt-donate-address").textContent).toContain("bc1qte437aad8t0qy2whfcfysrn72qzg4g0nfmypug");
+    const btcQr = main.querySelector(".rt-donate-qr path").getAttribute("d");
+    expect(btcQr).toBeTruthy();
     main.querySelectorAll(".rt-donate-chip")[1].click();
     expect(main.querySelector(".rt-donate-address").textContent).toContain("0x08FfbD97009803a2454bFcC1AeA2951bb636Bfdf2");
+    expect(main.querySelector(".rt-donate-qr path").getAttribute("d")).not.toBe(btcQr);
+    main.querySelectorAll(".rt-donate-chip")[3].click();
+    expect(main.querySelector(".rt-donate-selnet").textContent).toContain("ERC20");
+    expect(RT.parser.detectRoute(main.querySelector(".rt-donate-origin").href)).toBe("classic");
   });
 
   test("tracker view renders cards and rows from parsed data", () => {
@@ -120,5 +130,30 @@ describe("integration: shell + views render without runtime errors", () => {
       RT.applyLanguage();
     }).not.toThrow();
     expect(win.document.documentElement.lang).toBe("ru");
+  });
+
+  test("clicking support loads the dedicated route even without a wallet post", async () => {
+    const { RT: app, win: browser, errors: startupErrors } = loadModules();
+    if (!browser.document.querySelector("#rt-app")) {
+      browser.document.dispatchEvent(new browser.Event("DOMContentLoaded"));
+    }
+    expect(startupErrors).toEqual([]);
+    const originalNavigate = app.navigate;
+    let navigation: Promise<void> | undefined;
+    app.navigate = (...args: unknown[]) => { navigation = originalNavigate(...args); };
+    const requested: string[] = [];
+    app.fetchDoc = async (url: string) => {
+      requested.push(url);
+      return parseDoc(browser, "<p>Forum temporarily unavailable</p>");
+    };
+    const button = browser.document.querySelector(".rt-support-btn")!;
+    button.click();
+    expect(navigation).toBeDefined();
+    await navigation;
+    expect(requested).toEqual([app.SUPPORT_TOPIC_PATH]);
+    expect(browser.location.pathname + browser.location.search).toBe(app.SUPPORT_TOPIC_PATH);
+    expect(browser.document.documentElement.classList.contains("rt-donate-route")).toBe(true);
+    expect(browser.document.querySelector(".rt-donate-origin")).toBeTruthy();
+    expect(browser.document.querySelector(".rt-donate-copybig")).toBeNull();
   });
 });

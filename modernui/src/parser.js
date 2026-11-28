@@ -81,7 +81,12 @@
     if (file === "" || file === "forum" || file === "index.php") return "home";
     if (file === "tracker.php") return "tracker";
     if (file === "viewforum.php") return "forum";
-    if (file === "viewtopic.php") return "topic";
+    if (file === "viewtopic.php") {
+      if (url.searchParams.get("t") === RT.SUPPORT_TOPIC_ID) {
+        return url.searchParams.get("rt_original") === "1" ? "classic" : "support";
+      }
+      return "topic";
+    }
     if (file === "bookmarks.php") return "bookmarks";
     if (file === "search.php" && url.searchParams.has("future_dls")) return "future";
     if (file === "groupcp.php" && !url.searchParams.get("g")) return "groups";

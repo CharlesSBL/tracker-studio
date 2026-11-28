@@ -11,8 +11,8 @@
     return !value || BAD_IMAGE_PATH_RE.test(value) || DEAD_IMAGE_HOSTS_RE.test(normalized);
   };
   const STATE_KEY = "rt_state";
-  // Official RuTracker support/donations thread; the topic view gives it a clean presentation.
   RT.SUPPORT_TOPIC_ID = "6452965";
+  RT.SUPPORT_TOPIC_PATH = `/forum/viewtopic.php?t=${RT.SUPPORT_TOPIC_ID}`;
   const VISITED_KEY = "rt_visited_topics";
   const LANGS = ["ru", "en"];
 
@@ -36,7 +36,7 @@
       openRecentTopics: "Недавно просмотренные", thanks: "Спасибо", favorite: "В избранное", futureDownload: "В будущее",
       verified: "Статус проверки", pinned: "Закреплено", cancel: "Отмена",
       categoriesWord: "разделов", skippedForums: "пропущено разделов (лимиты сервера): {0}",
-      support: "Поддержать RuTracker", supportTitle: "Тема поддержки проекта RuTracker",
+      support: "Поддержать разработчиков RuTracker", supportTitle: "Тема поддержки проекта RuTracker",
       donateCrumbs: "Трекер / Помощь проекту", donateH1: "Помогите RuTracker остаться бесплатным",
       donateLead: "Форум живёт без навязчивой рекламы, но доходы упали. Любая сумма в криптовалюте, разово или регулярно, помогает оплачивать хостинг и защиту от DDoS.",
       donateTag1: "Бессрочный сбор", donateTag2: "Анонимно", donateTag3: "Только криптовалюта",
@@ -49,7 +49,7 @@
       donateCardT: "Можно ли картой?", donateCardB: "Платёж картой, особенно в рублях, не анонимен, поэтому пока не принимается. Создайте криптокошелёк (это пара кликов), пополните его картой через обменник и отправьте помощь криптовалютой.",
       donateImportantT: "Важно", donateImportantB: "Помощь засчитывается только при переводе на кошельки, перечисленные на этой странице.",
       donateOrigin: "Оригинальный пост темы со всеми деталями сбора", networkWord: "сеть",
-      copy: "Скопировать", copied: "Скопировано"
+      copy: "Скопировать", copied: "Скопировано", copyFailed: "Скопируйте адрес вручную"
     },
     en: {
       appName: "Tracker Studio", home: "Home", tracker: "Tracker", bookmarks: "Bookmarks",
@@ -83,7 +83,7 @@
       donateCardT: "Can I pay by card?", donateCardB: "Card payments, especially in rubles, are not anonymous, so they are not accepted yet. Create a crypto wallet (a couple of clicks), top it up by card via an exchanger and send the help in crypto.",
       donateImportantT: "Important", donateImportantB: "Donations count only when sent to the wallets listed on this page.",
       donateOrigin: "Original thread post with all fundraiser details", networkWord: "network",
-      copy: "Copy", copied: "Copied"
+      copy: "Copy", copied: "Copied", copyFailed: "Copy the address manually"
     }
   };
 

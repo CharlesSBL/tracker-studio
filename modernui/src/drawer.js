@@ -274,15 +274,15 @@
     return new DOMParser().parseFromString(html, "text/html");
   };
 
-  const WALLET_LINE_RE = /^\s*(BTC|ETH|USDT\s*\(TRC20\)|USDT\s*\(ERC20\)|BNB\s*\(BEP20\)|TRX|TRON|TON|LTC|BCH|DOGE|SOL|XMR|ADA|XRP|DOT|ATOM|AVAX|MATIC|USDT)\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9\-]{20,})\s*$/;
+  const WALLET_LINE_RE = /^(BTC|ETH|USDT\s*\(\s*(?:TRC20|ERC20|BEP20)\s*\)|BNB\s*\(\s*BEP20\s*\)|TRX|TRON|TON|LTC|BCH|DOGE|SOL|XMR|ADA|XRP|DOT|ATOM|AVAX|MATIC)(?:\s+|\s*[:：]\s*)((?:bitcoincash:)?[A-Za-z0-9][A-Za-z0-9_-]{20,129})$/i;
 
   const COIN_META = {
     BTC: { name: "Bitcoin", network: "Bitcoin" },
     ETH: { name: "Ethereum", network: "Ethereum" },
-    "USDT(TRC20)": { name: "Tether", network: "Tron" },
-    "USDT(ERC20)": { name: "Tether", network: "Ethereum" },
-    USDT: { name: "Tether", network: "Tron" },
-    "BNB(BEP20)": { name: "BNB", network: "BSC" },
+    "USDT(TRC20)": { name: "Tether", network: "TRC20 · Tron" },
+    "USDT(ERC20)": { name: "Tether", network: "ERC20 · Ethereum" },
+    "USDT(BEP20)": { name: "Tether", network: "BEP20 · BSC" },
+    "BNB(BEP20)": { name: "BNB", network: "BEP20 · BSC" },
     TRX: { name: "Tron", network: "Tron" },
     TRON: { name: "Tron", network: "Tron" },
     TON: { name: "Toncoin", network: "TON" },
@@ -307,8 +307,13 @@
     area.style.opacity = "0";
     document.body.appendChild(area);
     area.select();
-    try { document.execCommand("copy"); } catch (_) { /* clipboard may be unavailable */ }
-    area.remove();
+    try {
+      return document.execCommand("copy");
+    } catch (_) {
+      return false;
+    } finally {
+      area.remove();
+    }
   };
 
   const parseWallets = (postNode) => {
@@ -323,7 +328,7 @@
       .map((line) => line.replace(/\u00a0/g, " ").trim().match(WALLET_LINE_RE))
       .filter(Boolean)
       .map((m) => {
-        const coin = m[1].replace(/\s+/g, "");
+        const coin = m[1].replace(/\s+/g, "").toUpperCase();
         const base = coin.replace(/\([^)]*\)/, "");
         const meta = COIN_META[coin] || COIN_META[base] || { name: base, network: base };
         return { coin, base, address: m[2], name: meta.name, network: meta.network };
@@ -332,34 +337,36 @@
 
   const makeCopyButton = (className, idleKey, getAddress) => {
     const btn = el("button", { type: "button", className, text: RT.t(idleKey) });
-    btn.addEventListener("click", () => {
+    btn.setAttribute("aria-live", "polite");
+    let resetTimer;
+    btn.addEventListener("click", async () => {
       const address = getAddress();
-      const done = () => {
-        btn.textContent = RT.t("copied");
-        btn.classList.add("is-done");
-        setTimeout(() => {
-          btn.textContent = RT.t(idleKey);
-          btn.classList.remove("is-done");
-        }, 1400);
-      };
-      if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(address).then(done, () => {
-          fallbackCopy(address);
-          done();
-        });
-      } else {
-        fallbackCopy(address);
-        done();
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(address);
+          copied = true;
+        }
+      } catch (_) {
+        // Try the legacy clipboard API when the browser denies clipboard access.
       }
+      if (!copied) copied = fallbackCopy(address);
+      btn.textContent = RT.t(copied ? "copied" : "copyFailed");
+      btn.classList.toggle("is-done", copied);
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        btn.textContent = RT.t(idleKey);
+        btn.classList.remove("is-done");
+      }, 1800);
     });
     return btn;
   };
 
-  const buildDonatePage = (topic) => {
-    const wallets = parseWallets(topic.postBodyNode);
+  const buildDonatePage = (postBody) => {
+    const wallets = parseWallets(postBody);
     const originLink = el("a", {
       className: "rt-donate-origin",
-      href: `viewtopic.php?t=${RT.SUPPORT_TOPIC_ID}`,
+      href: `${RT.SUPPORT_TOPIC_PATH}&rt_original=1`,
       target: "_blank",
       rel: "noopener noreferrer",
       text: RT.t("donateOrigin")
@@ -387,30 +394,47 @@
       page.appendChild(originLink);
       return page;
     }
-    const bases = [];
-    wallets.forEach((w) => {
-      if (!bases.includes(w.base)) bases.push(w.base);
-    });
     let selected = wallets[0];
     const nameEl = el("b", { className: "rt-donate-selname" });
     const netEl = el("span", { className: "rt-donate-selnet" });
     const addrEl = el("code", { className: "rt-donate-address" });
-    const chipBtns = [];
+    const qr = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    qr.setAttribute("class", "rt-donate-qr");
+    qr.setAttribute("role", "img");
+    const qrPath = document.createElementNS(qr.namespaceURI, "path");
+    qrPath.setAttribute("fill", "#000");
+    qr.appendChild(qrPath);
     const selectWallet = (w) => {
       selected = w;
       nameEl.textContent = w.name;
       netEl.textContent = `${w.base} · ${RT.t("networkWord")} ${w.network}`;
       addrEl.textContent = w.address;
-      chipBtns.forEach((c) => c.classList.toggle("is-on", c.dataset.base === w.base));
+      chipBtns.forEach((chip, index) => {
+        const active = wallets[index] === w;
+        chip.classList.toggle("is-on", active);
+        chip.setAttribute("aria-pressed", String(active));
+      });
+      const code = RT.qrcode(0, "M");
+      code.addData(w.address);
+      code.make();
+      const size = code.getModuleCount();
+      qr.setAttribute("viewBox", `-4 -4 ${size + 8} ${size + 8}`);
+      qr.setAttribute("aria-label", `${RT.t("donateQr")} · ${w.base} · ${w.network}`);
+      const modules = [];
+      for (let row = 0; row < size; row++) {
+        for (let col = 0; col < size; col++) {
+          if (code.isDark(row, col)) modules.push(`M${col} ${row}h1v1h-1z`);
+        }
+      }
+      qrPath.setAttribute("d", modules.join(""));
     };
     const chips = el("div", { className: "rt-donate-chips" });
-    bases.forEach((base) => {
-      const chip = el("button", { type: "button", className: "rt-donate-chip", text: base });
-      chip.dataset.base = base;
-      chip.addEventListener("click", () => selectWallet(wallets.find((x) => x.base === base)));
-      chipBtns.push(chip);
-      chips.appendChild(chip);
+    const chipBtns = wallets.map((wallet) => {
+      const label = wallet.coin.replace(/\(([^)]*)\)/, " · $1");
+      return el("button", { type: "button", className: "rt-donate-chip", text: label,
+        onClick: () => selectWallet(wallet) });
     });
+    chips.append(...chipBtns);
     const card = el(
       "div",
       { className: "rt-donate-card" },
@@ -427,7 +451,7 @@
           addrEl,
           makeCopyButton("rt-donate-copybig", "copyAddress", () => selected.address)
         ),
-        el("div", { className: "rt-donate-qr", text: RT.t("donateQr") })
+        qr
       ),
       el("div", { className: "rt-donate-warn" },
         el("b", { text: RT.t("donateWarnTitle") }),
@@ -475,14 +499,14 @@
     return page;
   };
 
+  const renderSupportPage = (doc) => {
+    const postBody = doc?.querySelector("#topic_main > tbody[id^='post_'] .post_body");
+    RT.shell.getMainEl()?.replaceChildren(buildDonatePage(postBody));
+  };
+
   const renderTopicInto = (container, topic, doc, fallbackItem = null) => {
     container.innerHTML = "";
     const cleanTitle = RT.cleanTitle(topic.title) || topic.title || fallbackItem?.title || "Topic";
-    const isSupportTopic = String(topic.topicId || "") === String(RT.SUPPORT_TOPIC_ID || "");
-    if (isSupportTopic) {
-      container.replaceChildren(buildDonatePage(topic));
-      return;
-    }
     const coverImg = el("img", { className: "rt-topic-cover is-loading", alt: cleanTitle, referrerPolicy: "no-referrer" });
     coverImg.addEventListener("load", () => {
       coverImg.classList.remove("is-loading");
@@ -839,6 +863,9 @@
 
   const open = async (item) => {
     if (!item?.url) return;
+    if (RT.parser.detectRoute(item.url) === "support") {
+      return RT.navigate(item.url);
+    }
     ensureDrawerDom();
     activeUrl = item.url;
     titleEl.textContent = item.title || item.rawTitle || "";
@@ -867,5 +894,5 @@
     document.body.style.overflow = "";
   };
 
-  RT.drawer = { open, close, renderTopicInto };
+  RT.drawer = { open, close, renderTopicInto, renderSupportPage };
 })();

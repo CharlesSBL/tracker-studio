@@ -310,7 +310,7 @@
       "a",
       {
         className: "rt-support-btn",
-        href: `${location.origin}/forum/viewtopic.php?t=6452965`,
+        href: `${location.origin}${RT.SUPPORT_TOPIC_PATH}`,
         title: RT.t("supportTitle"),
         "aria-label": RT.t("support")
       },

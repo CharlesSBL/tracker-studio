@@ -40,15 +40,7 @@
   };
 
   const renderRoute = (route, doc, url, opts = {}) => {
-    let isDonateRoute = false;
-    if (route === "topic") {
-      try {
-        isDonateRoute = new URL(url, location.href).searchParams.get("t") === RT.SUPPORT_TOPIC_ID;
-      } catch (_) {
-        isDonateRoute = false;
-      }
-    }
-    document.documentElement.classList.toggle("rt-donate-route", isDonateRoute);
+    document.documentElement.classList.toggle("rt-donate-route", route === "support");
     RT.shell.setActiveNav(route);
     RT.shell.setBreadcrumbs([{ text: RT.t("home"), url: "index.php" }]);
 
@@ -105,26 +97,26 @@
           body
         });
       } else {
-        doc = await RT.fetchDoc(resolved.href);
+        doc = await RT.fetchDoc(route === "support" ? RT.SUPPORT_TOPIC_PATH : resolved.href);
       }
     } catch (err) {
       console.error("[RT] Navigation fetch failed:", err);
-      const main = RT.shell.getMainEl();
-      if (main) {
-        main.prepend(
+      if (route !== "support") {
+        const main = RT.shell.getMainEl();
+        main?.prepend(
           RT.el("div", {
             className: "rt-status-banner is-warn",
             text: `${err?.rateLimited ? RT.t("rateLimited") : RT.t("error")}: ${err?.message || "Unknown network error"}`
           })
         );
+        RT.shell.setLoading(false);
+        return;
       }
-      RT.shell.setLoading(false);
-      return;
     }
 
     try {
       if (push) {
-        history.pushState({ url: resolved.href }, "", resolved.href);
+        window.history.pushState({ url: resolved.href }, "", resolved.href);
       }
       renderRoute(route, doc, resolved.href, opts);
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -194,6 +186,10 @@
     // Handle page refresh with the ?rt_q= parameter
     const initUrl = new URL(location.href);
     const rtQ = initUrl.searchParams.get("rt_q");
+    if (initialRoute === "support" && (initUrl.searchParams.has("start") || initUrl.searchParams.has("p"))) {
+      RT.navigate(initUrl.href, { push: false });
+      return;
+    }
     if (initialRoute === "tracker" && rtQ) {
       RT.navigate(initUrl.href, { push: false, searchQuery: rtQ });
       return;

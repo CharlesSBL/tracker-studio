@@ -12,6 +12,7 @@
       document.getElementById("rt-app")?.classList.remove("rt-cat-open");
       if (route === "home") RT.viewKit.renderHome(doc);
       else if (route === "groups") RT.viewKit.renderGroups(doc);
+      else if (route === "support") RT.drawer.renderSupportPage(doc);
       else if (route === "tracker" || route === "forum" || route === "bookmarks" || route === "future") RT.viewKit.renderCatalog(route, doc, url, opts);
       else if (route === "topic") RT.viewKit.renderTopic(doc);
     }
