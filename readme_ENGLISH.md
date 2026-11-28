@@ -114,7 +114,7 @@ RuTracker has no public API, only server-side HTML in `windows-1251`. Studio par
 - **Architecture:** IIFE modules in a single `window.RT` namespace, load order declared in `manifest.json`, styles split into 12 cascade layers. No build step: the repository files are the extension.
 - **Covers:** `IntersectionObserver` loads posters only for visible cards; the cache lives in `IndexedDB` (with a RAM fallback).
 - **Security:** imported HTML passes `RT.sanitizeImported()`: `on*` attributes, `<script>`, foreign `<iframe>` and `javascript:` links are stripped.
-- **Quality:** an AST check (`tools/check.ts`) and 33 regression tests on Bun + happy-dom. Run: `bun run verify`.
+- **Quality:** an AST check (`tools/check.ts`) and 35 regression tests on Bun + happy-dom. Run: `bun run verify`.
 - **Limits:** the parser depends on RuTracker markup (`#tor-tbl`, `tr.hl-tr`, …). If templates change, some functions fall back to the classic view.
 
 </details>
