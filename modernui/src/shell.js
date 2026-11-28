@@ -298,11 +298,37 @@
     const topNav = el("nav", { className: "rt-top-nav" }, navLinks.map((n) => n.node));
     // Same-origin href on every mirror so the router opens the thread inside the SPA topic view.
     const supportLabel = el("span", { className: "rt-support-label" });
+    const svgNS = "http://www.w3.org/2000/svg";
+    const heartSvg = document.createElementNS(svgNS, "svg");
+    heartSvg.setAttribute("viewBox", "0 0 24 24");
+    heartSvg.setAttribute("class", "rt-support-heart");
+    heartSvg.setAttribute("aria-hidden", "true");
+    const heartPath = document.createElementNS(svgNS, "path");
+    heartPath.setAttribute("d", "M12 21s-7.5-4.6-9.8-9.3C.7 8.5 2.4 5 5.8 5c2.1 0 3.4 1.1 4.2 2.4h4c.8-1.3 2.1-2.4 4.2-2.4 3.4 0 5.1 3.5 3.6 6.7C19.5 16.4 12 21 12 21z");
+    heartSvg.appendChild(heartPath);
     const supportBtn = el(
       "a",
-      { className: "rt-support-btn", href: `${location.origin}/forum/viewtopic.php?t=6452965`, title: RT.t("supportTitle") },
-      el("span", { className: "rt-support-heart", text: "♥" }),
-      supportLabel
+      {
+        className: "rt-support-btn",
+        href: `${location.origin}/forum/viewtopic.php?t=6452965`,
+        title: RT.t("supportTitle"),
+        "aria-label": RT.t("support")
+      },
+      el("span", { className: "rt-support-glow", "aria-hidden": "true" }),
+      el(
+        "span",
+        { className: "rt-support-inner" },
+        el(
+          "span",
+          { className: "rt-support-heartwrap", "aria-hidden": "true" },
+          el("i", { className: "rt-support-float", text: "♥" }),
+          el("i", { className: "rt-support-float", text: "♥" }),
+          el("i", { className: "rt-support-float", text: "♥" }),
+          heartSvg
+        ),
+        supportLabel,
+        el("span", { className: "rt-support-shine", "aria-hidden": "true" })
+      )
     );
     const topbar = el(
       "header",
@@ -355,6 +381,7 @@
       kbdBtn.title = RT.t("commandPalette");
       supportLabel.textContent = RT.t("support");
       supportBtn.title = RT.t("supportTitle");
+      supportBtn.setAttribute("aria-label", RT.t("support"));
     };
 
     RT.onLangChange(syncLabels);

@@ -385,7 +385,8 @@ html[data-rt-theme="light"] .rt-topbar {
   box-shadow: 0 0 0 2px var(--rt-accent-soft);
 }
 
-/* Support the tracker: gold-on-violet call to action with a slow laser ring */
+/* Support the tracker: animated conic border on the element itself (the variant
+   that rotates everywhere), breathing glow, beating heart, floating hearts. */
 @property --rt-laser {
   syntax: "<angle>";
   inherits: false;
@@ -393,72 +394,56 @@ html[data-rt-theme="light"] .rt-topbar {
 }
 
 .rt-support-btn {
+  --rt-bg-1: #061a33;
+  --rt-bg-2: #0d3466;
+  --rt-gold: #e6f6ff;
+  --rt-heart: #ff3b5c;
+  --rt-violet: #38bdf8;
+  --rt-pink: #4d8dff;
+  --rt-accent: #7c5cff;
+  --rt-glow: 56, 189, 248;
+  --rt-text-glow: 125, 211, 252;
   flex: 1 1 auto;
   min-width: 0;
-  height: 42px;
+  position: relative;
+  display: flex;
+  height: 44px;
   margin: 0 6px;
-  padding: 0 24px;
+  padding: 1.5px;
+  border-radius: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  isolation: isolate;
+  background: conic-gradient(from var(--rt-laser), var(--rt-violet), var(--rt-pink), var(--rt-accent), var(--rt-violet));
+  animation: rtSupportSpin 6s linear infinite;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+  box-shadow: 0 0 0 rgba(var(--rt-glow), 0);
+}
+
+.rt-support-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 20px;
+  background: inherit;
+  filter: blur(14px);
+  opacity: 0.28;
+  z-index: -1;
+  transition: opacity 0.3s;
+  animation: rtSupportBreathe 3.2s ease-in-out infinite;
+}
+
+.rt-support-inner {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border-radius: 999px;
-  color: #ffd76a;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-decoration: none;
-  position: relative;
-  z-index: 0;
-  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
-}
-
-/* Laser: a conic arc rotating around the pill edge (static arc where @property is missing) */
-.rt-support-btn::before {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  z-index: -1;
-  border-radius: 999px;
-  background: conic-gradient(
-    from var(--rt-laser),
-    transparent 0deg 285deg,
-    rgba(255, 215, 106, 0.75) 315deg,
-    #fff6d8 332deg,
-    rgba(255, 215, 106, 0.75) 349deg,
-    transparent 360deg
-  );
-  animation: rtLaserSpin 5.5s linear infinite;
-}
-
-.rt-support-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #2c1a52 0%, #1c1136 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 215, 106, 0.22);
-}
-
-.rt-support-btn:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.12);
-  color: #ffd76a;
-  text-decoration: none;
-  box-shadow: 0 6px 26px rgba(255, 200, 80, 0.28);
-}
-
-.rt-support-btn:active {
-  transform: translateY(0) scale(0.99);
-}
-
-.rt-support-heart {
-  color: #ff5d5d;
-  font-size: 15px;
-  line-height: 1;
-  text-shadow: 0 0 10px rgba(255, 93, 93, 0.7);
-  animation: rtSupportPulse 2.4s ease-in-out infinite;
+  overflow: hidden;
+  border-radius: 12.5px;
+  background: radial-gradient(120% 140% at 50% 0%, var(--rt-bg-2), var(--rt-bg-1));
 }
 
 .rt-support-label {
@@ -466,42 +451,138 @@ html[data-rt-theme="light"] .rt-topbar {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: linear-gradient(90deg, #ffe9a3 0%, #ffd76a 30%, #f0a90a 55%, #ffe9a3 85%);
-  background-size: 200% 100%;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  color: transparent;
+  background: linear-gradient(100deg, var(--rt-gold) 38%, #ffffff 50%, var(--rt-gold) 62%) 0 0 / 260% 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  color: transparent;
-  animation: rtGoldShimmer 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px rgba(var(--rt-text-glow), 0.35));
+  animation: rtSupportText 4.5s ease-in-out infinite;
+  transition: letter-spacing 0.3s, filter 0.3s;
 }
 
-@keyframes rtLaserSpin {
-  to { --rt-laser: 360deg; }
+.rt-support-heartwrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
 }
 
-@keyframes rtSupportPulse {
+.rt-support-float {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-style: normal;
+  font-size: 8px;
+  line-height: 1;
+  color: var(--rt-heart);
+  opacity: 0;
+  pointer-events: none;
+  animation: rtSupportFloat 3.6s ease-out infinite;
+}
+
+.rt-support-float:nth-child(1) { --dx: -10px; animation-delay: 0s; }
+.rt-support-float:nth-child(2) { --dx: 6px; animation-delay: 1.2s; font-size: 6px; }
+.rt-support-float:nth-child(3) { --dx: -2px; animation-delay: 2.4s; font-size: 7px; }
+
+.rt-support-heart {
+  width: 18px;
+  height: 18px;
+  fill: var(--rt-heart);
+  filter: drop-shadow(0 0 6px rgba(255, 59, 92, 0.7));
+  transform-origin: center;
+  animation: rtSupportBeat 1.6s ease-in-out infinite;
+}
+
+.rt-support-shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: rtSupportShine 5s ease-in-out 1.5s infinite;
+}
+
+.rt-support-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px -8px rgba(var(--rt-glow), 0.6);
+  animation-duration: 2.5s;
+  text-decoration: none;
+}
+
+.rt-support-btn:hover .rt-support-glow { opacity: 0.55; }
+
+.rt-support-btn:hover .rt-support-label {
+  letter-spacing: 0.05em;
+  filter: drop-shadow(0 0 14px rgba(var(--rt-text-glow), 0.7));
+}
+
+.rt-support-btn:hover .rt-support-heart { animation-duration: 0.8s; }
+.rt-support-btn:hover .rt-support-shine { animation: rtSupportShine 0.9s ease-out; }
+.rt-support-btn:hover .rt-support-float { animation-duration: 1.8s; }
+
+.rt-support-btn:active { transform: translateY(0) scale(0.985); }
+
+.rt-support-btn:focus-visible {
+  outline: 2px solid var(--rt-violet);
+  outline-offset: 3px;
+}
+
+@keyframes rtSupportSpin { to { --rt-laser: 360deg; } }
+
+@keyframes rtSupportBeat {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.2); }
+  14% { transform: scale(1.25); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.18); }
+  70% { transform: scale(1); }
 }
 
-@keyframes rtGoldShimmer {
-  0%, 100% { background-position: 0% 0; }
-  50% { background-position: 100% 0; }
+@keyframes rtSupportShine {
+  0% { left: -40%; }
+  30%, 100% { left: 130%; }
+}
+
+@keyframes rtSupportBreathe {
+  0%, 100% { opacity: 0.2; transform: scale(0.98); }
+  50% { opacity: 0.5; transform: scale(1.02); }
+}
+
+@keyframes rtSupportText {
+  0%, 55% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+@keyframes rtSupportFloat {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  15% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), -26px) scale(1.1); }
 }
 
 @media (max-width: 1100px) {
-  .rt-support-btn { padding: 0 14px; margin: 0 2px; }
+  .rt-support-btn { margin: 0 2px; }
 }
 
 @media (max-width: 860px) {
   .rt-support-label { display: none; }
-  .rt-support-btn { flex: 0 0 auto; width: 42px; padding: 0; gap: 0; }
+  .rt-support-btn { flex: 0 0 auto; width: 44px; }
+  .rt-support-inner { gap: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rt-support-btn::before,
+  .rt-support-btn,
   .rt-support-heart,
-  .rt-support-label {
-    animation: none !important;
+  .rt-support-glow,
+  .rt-support-label,
+  .rt-support-shine,
+  .rt-support-float,
+  .rt-support-btn:hover .rt-support-shine {
+    animation: none;
   }
+  .rt-support-label { color: var(--rt-gold); background: none; }
 }
 
