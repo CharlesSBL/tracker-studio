@@ -1,0 +1,11 @@
+# Dev tooling (Bun) — the extension itself has no runtime dependencies
+node_modules/
+dist/
+*.zip
+
+# Editor / OS noise
+.vscode/
+.idea/
+*.log
+Thumbs.db
+.DS_Store

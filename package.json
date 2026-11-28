@@ -1,0 +1,18 @@
+{
+  "name": "tracker-studio",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "description": "Bun dev tooling for Tracker Studio. The extension itself has no dependencies and no build step.",
+  "type": "module",
+  "scripts": {
+    "check": "bun run tools/check.ts",
+    "test": "bun test",
+    "dist": "bun run tools/dist.ts",
+    "verify": "bun run tools/check.ts && bun test && bun run tools/dist.ts"
+  },
+  "devDependencies": {
+    "acorn": "^8.19.0",
+    "happy-dom": "^21.0.4"
+  }
+}

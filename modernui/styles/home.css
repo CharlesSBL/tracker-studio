@@ -1,0 +1,110 @@
+/* =========================================================
+   Home / Discovery View
+   ========================================================= */
+.rt-page-title {
+  margin: 0 0 14px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.rt-news-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 18px;
+}
+
+.rt-news-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--rt-surface);
+  border: 1px solid var(--rt-border);
+  color: var(--rt-text);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+.rt-news-pill:hover {
+  border-color: var(--rt-accent);
+}
+
+.rt-news-date {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--rt-accent);
+}
+
+.rt-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.rt-hub-card {
+  background: var(--rt-surface);
+  border: 1px solid var(--rt-border);
+  border-radius: var(--rt-radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rt-hub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--rt-text);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rt-border);
+}
+
+.rt-hub-forums {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.rt-hub-forum-link {
+  color: var(--rt-text);
+  font-weight: 600;
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.rt-hub-forum-link:hover {
+  color: var(--rt-accent);
+}
+
+.rt-hub-subforums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.rt-sub-chip {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--rt-surface-alt);
+  border: 1px solid var(--rt-border);
+  color: var(--rt-text-muted);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.rt-sub-chip:hover {
+  border-color: var(--rt-accent);
+  color: var(--rt-accent);
+}
+

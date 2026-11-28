@@ -1,0 +1,94 @@
+import { describe, expect, test } from "bun:test";
+import { loadModules, parseDoc } from "./dom";
+
+// The test walks the same paths as the browser: shell -> router -> views.
+// Goal: catch runtime errors (ReferenceError / missing function in RT.viewKit)
+// that neither `node --check` nor static component analysis can see.
+const { RT, win, errors } = loadModules({ skip: ["src/main.js"] });
+
+describe("integration: shell + views render without runtime errors", () => {
+  test("loading all modules (except the router) does not throw", () => {
+    expect(errors).toEqual([]);
+    expect(typeof RT.views.render).toBe("function");
+    for (const name of ["renderHome", "renderCatalog", "renderTopic", "renderGroups", "createTopicCard", "getCategoryIcon"]) {
+      expect(typeof RT.viewKit[name]).toBe("function");
+    }
+  });
+
+  test("RT.shell.mount builds the app shell and hides the old body via a class", () => {
+    RT.shell.mount(win.document);
+    win.document.documentElement.classList.add("rt-active");
+    expect(win.document.getElementById("rt-app")).toBeTruthy();
+    expect(win.document.getElementById("rt-main")).toBeTruthy();
+    expect(win.document.documentElement.classList.contains("rt-active")).toBe(true);
+  });
+
+  test("tracker view renders cards and rows from parsed data", () => {
+    const doc = parseDoc(win, `
+      <table id="tor-tbl"><tbody>
+        <tr class="hl-tr" data-topic_id="1"><td></td><td class="f-name-col"><a class="f" href="viewforum.php?f=1">Ekony</a></td>
+          <td><a class="tLink" href="viewtopic.php?t=1">Cyberpunk 2077 [2020]</a></td>
+          <td class="u-name-col"><a href="profile.php?u=1">dev</a></td>
+          <td class="tor-size"><a class="tr-dl" href="dl.php?t=1">60 GB</a> <u>60000000000</u></td>
+          <td><b class="seedmed">10</b></td><td class="leechmed">2</td><td class="number-format">7</td>
+          <td><p>25 Ноя 24</p></td></tr>
+      </tbody></table>
+      <form id="fs-main"><optgroup label="Games"><option value="1">PC Games</option></optgroup></form>`,
+      "https://rutracker.org/forum/tracker.php");
+    expect(() => RT.views.render("tracker", doc, "https://rutracker.org/forum/tracker.php")).not.toThrow();
+    const main = RT.shell.getMainEl();
+    expect(main.querySelectorAll(".rt-card").length).toBe(1);
+    expect(main.textContent).toContain("Cyberpunk 2077");
+  });
+
+  test("home view renders category hubs", () => {
+    const doc = parseDoc(win, `
+      <div id="categories-wrap"><div class="category">
+        <h3 class="cat_title"><a href="viewforum.php?f=2000">🎮 Игры</a></h3>
+        <table class="forums"><tr><td><h4 class="forumlink"><a href="viewforum.php?f=2500">Экшены</a></h4></td></tr></table>
+      </div></div>
+      <table id="latest-news-table"><tr><td class="news_date">20 Ноя 24</td><td class="news_title"><a href="viewtopic.php?t=9">Release</a></td></tr></table>`,
+      "https://rutracker.org/forum/index.php");
+    expect(() => RT.views.render("home", doc, "https://rutracker.org/forum/index.php")).not.toThrow();
+    expect(RT.shell.getMainEl().querySelectorAll(".rt-hub-grid .rt-card, .rt-hub-grid a, .rt-hub-grid > *").length).toBeGreaterThan(0);
+  });
+
+  test("topic view renders the description and comments", () => {
+    const doc = parseDoc(win, `
+      <div id="topic-title">Test release [2024]</div>
+      <table id="topic_main">
+        <tbody id="post_1"><tr><td class="poster_info"><p class="nick nick-author">op</p></td>
+          <td><div class="post_body"><p>Description</p></div></td></tr></tbody>
+        <tbody id="post_2"><tr><td class="poster_info"><p class="nick">commenter</p></td>
+          <td><div class="post_body"><p>Comment</p></div></td></tr></tbody>
+      </table>
+      <a class="dl-topic" href="dl.php?t=5">dl</a>`,
+      "https://rutracker.org/forum/viewtopic.php?t=5");
+    expect(() => RT.views.render("topic", doc, "https://rutracker.org/forum/viewtopic.php?t=5")).not.toThrow();
+    expect(RT.shell.getMainEl().textContent).toContain("Test release");
+  });
+
+  test("groups view renders the group list", () => {
+    const doc = parseDoc(win, `<h1 class="pagetitle">Группы</h1>
+      <a href="groupcp.php?g=10">Кино</a><a href="groupcp.php?g=11">Музыка</a>`,
+      "https://rutracker.org/forum/groupcp.php");
+    expect(() => RT.views.render("groups", doc, "https://rutracker.org/forum/groupcp.php")).not.toThrow();
+    expect(RT.shell.getMainEl().textContent).toContain("Кино");
+  });
+
+  test("unknown view does not break rendering (fallback without cards)", () => {
+    const doc = parseDoc(win, `<div>x</div>`, "https://rutracker.org/forum/tracker.php");
+    expect(() => RT.views.render("unknown", doc, "https://rutracker.org/forum/unknown.php")).not.toThrow();
+  });
+
+  test("switching language does not duplicate listeners and does not throw", () => {
+    expect(() => {
+      RT.state.lang = "en";
+      RT.applyLanguage();
+      RT.views.render("groups", parseDoc(win, `<a href="groupcp.php?g=1">Group</a>`, "https://rutracker.org/forum/groupcp.php"), "https://rutracker.org/forum/groupcp.php");
+      RT.state.lang = "ru";
+      RT.applyLanguage();
+    }).not.toThrow();
+    expect(win.document.documentElement.lang).toBe("ru");
+  });
+});

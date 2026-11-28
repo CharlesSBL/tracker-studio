@@ -1,0 +1,177 @@
+/* =========================================================
+   Link contrast, sortable table headers and interactive file tree
+   ========================================================= */
+.rt-app a,
+.rt-app a:link,
+.rt-app a:visited {
+  color: var(--rt-accent-hover);
+}
+
+.rt-app a.rt-nav-item,
+.rt-app a.rt-nav-item:link,
+.rt-app a.rt-nav-item:visited {
+  color: var(--rt-text-muted);
+}
+
+.rt-app a.rt-nav-item.is-active,
+.rt-app a.rt-nav-item.is-active:visited {
+  color: var(--rt-accent);
+}
+
+.rt-app a.rt-group-card,
+.rt-app a.rt-group-card:link,
+.rt-app a.rt-group-card:visited,
+.rt-app a.rt-hub-forum-link,
+.rt-app a.rt-hub-forum-link:link,
+.rt-app a.rt-hub-forum-link:visited,
+.rt-app a.rt-user-name,
+.rt-app a.rt-user-name:link,
+.rt-app a.rt-user-name:visited,
+.rt-app a.rt-news-pill,
+.rt-app a.rt-news-pill:link,
+.rt-app a.rt-news-pill:visited {
+  color: var(--rt-text) !important;
+}
+
+.rt-app a.rt-group-card:hover,
+.rt-app a.rt-hub-forum-link:hover {
+  color: var(--rt-accent) !important;
+}
+
+.rt-app a.rt-sub-chip,
+.rt-app a.rt-sub-chip:link,
+.rt-app a.rt-sub-chip:visited,
+.rt-app .rt-breadcrumbs a,
+.rt-app .rt-breadcrumbs a:link,
+.rt-app .rt-breadcrumbs a:visited {
+  color: var(--rt-text-muted);
+}
+
+.rt-app a.rt-btn-primary,
+.rt-app a.rt-btn-primary:link,
+.rt-app a.rt-btn-primary:visited,
+.rt-app a.rt-card-dl,
+.rt-app a.rt-card-dl:link,
+.rt-app a.rt-card-dl:visited {
+  color: #ffffff !important;
+}
+
+.rt-post-content a,
+.rt-post-content a:link,
+.rt-post-content a:visited,
+.rt-comment-body a,
+.rt-comment-body a:link,
+.rt-comment-body a:visited {
+  color: var(--rt-accent-hover) !important;
+}
+
+.rt-table th.is-sortable {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.rt-table th.is-sortable:hover {
+  color: var(--rt-text);
+  background: var(--rt-surface-hover);
+}
+
+.rt-table th.is-sorted {
+  color: var(--rt-accent);
+}
+
+.rt-ftree-wrap {
+  background: var(--rt-surface);
+  border: 1px solid var(--rt-border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rt-ftree-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.rt-ftree-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+}
+
+.rt-ftree-dir-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--rt-text);
+  user-select: none;
+}
+
+.rt-ftree-dir-head:hover {
+  background: var(--rt-surface-hover);
+}
+
+.rt-ftree-arrow {
+  display: inline-block;
+  width: 12px;
+  font-size: 11px;
+  color: var(--rt-text-muted);
+  transition: transform 0.15s ease;
+  transform: rotate(90deg);
+}
+
+.rt-ftree-dir.is-collapsed > .rt-ftree-dir-head .rt-ftree-arrow {
+  transform: rotate(0deg);
+}
+
+.rt-ftree-dir.is-collapsed > .rt-ftree-children {
+  display: none;
+}
+
+.rt-ftree-children {
+  padding-left: 18px;
+  border-left: 1px dashed var(--rt-border);
+  margin-left: 12px;
+}
+
+.rt-ftree-file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: var(--rt-text);
+}
+
+.rt-ftree-file:hover {
+  background: var(--rt-surface-alt);
+}
+
+.rt-ftree-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rt-ftree-size {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--rt-text-muted);
+  font-variant-numeric: tabular-nums;
+  background: var(--rt-surface-alt);
+  border: 1px solid var(--rt-border);
+  padding: 1px 7px;
+  border-radius: 5px;
+}
+

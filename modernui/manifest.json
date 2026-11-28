@@ -1,0 +1,55 @@
+{
+  "manifest_version": 3,
+  "name": "Tracker Studio",
+  "version": "1.0.0",
+  "description": "Modern SPA interface for RuTracker with a media catalog, Quick View drawer, command palette, and automatic covers.",
+  "permissions": [],
+  "host_permissions": [
+    "*://rutracker.org/*", "*://*.rutracker.org/*",
+    "*://rutracker.net/*", "*://*.rutracker.net/*",
+    "*://rutracker.nl/*", "*://*.rutracker.nl/*",
+    "*://*.google.com/*", "*://*.bing.com/*",
+    "*://*.youtube.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://rutracker.org/*", "*://*.rutracker.org/*",
+        "*://rutracker.net/*", "*://*.rutracker.net/*",
+        "*://rutracker.nl/*", "*://*.rutracker.nl/*"
+      ],
+      "css": [
+        "styles/base.css",
+        "styles/shell.css",
+        "styles/home.css",
+        "styles/catalog.css",
+        "styles/drawer.css",
+        "styles/media.css",
+        "styles/table.css",
+        "styles/post.css",
+        "styles/layout.css",
+        "styles/aurora.css",
+        "styles/light.css",
+        "styles/polish.css"
+      ],
+      "js": [
+        "src/vendor/anime.umd.min.js",
+        "src/core.js",
+        "src/fx.js",
+        "src/parser.js",
+        "src/covers.js",
+        "src/shell.js",
+        "src/palette.js",
+        "src/drawer.js",
+        "src/views/common.js",
+        "src/views/home.js",
+        "src/views/catalog.js",
+        "src/views/topic.js",
+        "src/views.js",
+        "src/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

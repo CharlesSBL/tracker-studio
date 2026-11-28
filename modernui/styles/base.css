@@ -1,0 +1,103 @@
+/* =========================================================
+   Tracker Studio — App Shell, Catalog, Drawer & Palette
+   ========================================================= */
+:root {
+  color-scheme: dark;
+  --rt-bg: #0b1120;
+  --rt-bg-elevated: #0f172a;
+  --rt-surface: #131c2e;
+  --rt-surface-alt: #1a263d;
+  --rt-surface-hover: #243350;
+  --rt-border: #263550;
+  --rt-border-strong: #394e73;
+  --rt-text: #f1f5f9;
+  --rt-text-muted: #94a3b8;
+  --rt-text-dim: #64748b;
+  --rt-accent: #3b82f6;
+  --rt-accent-hover: #60a5fa;
+  --rt-accent-soft: rgba(59, 130, 246, 0.16);
+  --rt-visited: #c4b5fd;
+  --rt-visited-soft: rgba(196, 181, 253, 0.14);
+  --rt-green: #4ade80;
+  --rt-green-soft: rgba(74, 222, 128, 0.14);
+  --rt-red: #f87171;
+  --rt-red-soft: rgba(248, 113, 113, 0.14);
+  --rt-amber: #fbbf24;
+  --rt-amber-soft: rgba(251, 191, 36, 0.14);
+  --rt-radius: 10px;
+  --rt-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --rt-font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  --rt-sidebar-w: 248px;
+}
+
+html[data-rt-theme="light"] {
+  color-scheme: light;
+  --rt-bg: #f1f5f9;
+  --rt-bg-elevated: #ffffff;
+  --rt-surface: #ffffff;
+  --rt-surface-alt: #f8fafc;
+  --rt-surface-hover: #eef2f6;
+  --rt-border: #e2e8f0;
+  --rt-border-strong: #cbd5e1;
+  --rt-text: #0f172a;
+  --rt-text-muted: #64748b;
+  --rt-text-dim: #94a3b8;
+  --rt-accent: #2563eb;
+  --rt-accent-hover: #1d4ed8;
+  --rt-accent-soft: rgba(37, 99, 235, 0.1);
+  --rt-visited: #7c3aed;
+  --rt-visited-soft: rgba(124, 58, 237, 0.1);
+  --rt-green: #16a34a;
+  --rt-green-soft: rgba(22, 163, 74, 0.12);
+  --rt-red: #dc2626;
+  --rt-red-soft: rgba(220, 38, 38, 0.1);
+  --rt-amber: #d97706;
+  --rt-amber-soft: rgba(217, 119, 6, 0.12);
+  --rt-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+/* Hide the old RuTracker DOM while Studio is active */
+html.rt-active:not(.rt-classic) body {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--rt-bg) !important;
+  color: var(--rt-text) !important;
+  font-family: var(--rt-font) !important;
+  overflow-x: clip !important;
+}
+
+html.rt-active:not(.rt-classic) #body_container,
+html.rt-active:not(.rt-classic) #pg-jump,
+html.rt-active:not(.rt-classic) #only-new-options,
+html.rt-active:not(.rt-classic) #nav-panel {
+  display: none !important;
+}
+
+html.rt-classic #rt-app {
+  display: none !important;
+}
+
+.rt-return-btn {
+  display: none;
+}
+
+html.rt-classic .rt-return-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 99999;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--rt-accent);
+  background: var(--rt-accent);
+  color: #ffffff;
+  font-family: var(--rt-font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+}
+

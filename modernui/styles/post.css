@@ -1,0 +1,294 @@
+/* Dim the background while the category menu is open + spoilers + quotes */
+.rt-app.rt-cat-open .rt-grid,
+.rt-app.rt-cat-open .rt-table-wrap,
+.rt-app.rt-cat-open .rt-toolbar,
+.rt-app.rt-cat-open .rt-load-more-wrap {
+  opacity: 0.2 !important;
+  pointer-events: none !important;
+  transition: opacity 0.15s ease;
+}
+
+/* Spoilers in the description and comments: override RuTracker's hiding and dark text */
+.rt-post-content .sp-wrap,
+.rt-comment-body .sp-wrap {
+  margin: 8px 0 !important;
+  border: 1px solid var(--rt-border) !important;
+  border-radius: 8px !important;
+  background: var(--rt-surface-alt) !important;
+  overflow: hidden !important;
+}
+
+.rt-post-content .sp-head,
+.rt-comment-body .sp-head {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  padding: 8px 12px !important;
+  cursor: pointer !important;
+  background: var(--rt-surface-alt) !important;
+  color: var(--rt-text) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+}
+
+.rt-post-content .sp-head::before,
+.rt-comment-body .sp-head::before {
+  content: "▾";
+  font-size: 11px;
+  color: var(--rt-text-muted);
+  flex-shrink: 0;
+}
+
+.rt-post-content .sp-head.folded::before,
+.rt-comment-body .sp-head.folded::before {
+  content: "▸";
+}
+
+.rt-post-content .sp-head:hover,
+.rt-comment-body .sp-head:hover {
+  background: var(--rt-surface-hover) !important;
+}
+
+.rt-post-content .sp-head span,
+.rt-comment-body .sp-head span {
+  color: var(--rt-text) !important;
+  background: none !important;
+  padding-left: 0 !important;
+  margin-left: 0 !important;
+}
+
+.rt-post-content .sp-body,
+.rt-comment-body .sp-body {
+  display: block;
+  padding: 10px 12px !important;
+  border-top: 1px solid var(--rt-border) !important;
+  background: var(--rt-surface) !important;
+  color: var(--rt-text) !important;
+}
+
+/* Quotes, code blocks and [box] frames without a white background */
+.rt-post-content .q-wrap,
+.rt-comment-body .q-wrap {
+  background: var(--rt-surface-alt) !important;
+  border: 1px solid var(--rt-border) !important;
+  border-left: 3px solid var(--rt-accent) !important;
+  border-radius: 6px !important;
+  margin: 8px 0 !important;
+  padding: 8px 12px !important;
+}
+
+.rt-post-content .q-wrap .q-wrap,
+.rt-comment-body .q-wrap .q-wrap {
+  background: var(--rt-bg-elevated) !important;
+}
+
+.rt-post-content .q-head,
+.rt-comment-body .q-head {
+  background: transparent !important;
+  color: var(--rt-text-muted) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  padding: 0 0 4px !important;
+  margin-bottom: 4px !important;
+  border-bottom: 1px solid var(--rt-border) !important;
+}
+
+.rt-post-content .q-head span,
+.rt-comment-body .q-head span {
+  background: transparent !important;
+  color: var(--rt-text-muted) !important;
+  padding: 0 !important;
+}
+
+.rt-post-content .q,
+.rt-comment-body .q {
+  background: transparent !important;
+  border: none !important;
+  color: var(--rt-text) !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.rt-post-content .c-wrap,
+.rt-comment-body .c-wrap {
+  background: var(--rt-surface-alt) !important;
+  border: 1px solid var(--rt-border) !important;
+  border-radius: 6px !important;
+  margin: 8px 0 !important;
+}
+
+.rt-post-content .c-head,
+.rt-comment-body .c-head {
+  background: transparent !important;
+  color: var(--rt-text-muted) !important;
+  padding: 4px 10px !important;
+  border-bottom: 1px solid var(--rt-border) !important;
+}
+
+.rt-post-content .c-body,
+.rt-comment-body .c-body {
+  background: transparent !important;
+  border: none !important;
+  color: var(--rt-text) !important;
+  padding: 8px 10px !important;
+}
+
+.rt-post-content .post-box,
+.rt-post-content .post-box-center,
+.rt-post-content fieldset,
+.rt-comment-body .post-box,
+.rt-comment-body fieldset {
+  background: var(--rt-surface-alt) !important;
+  border: 1px solid var(--rt-border) !important;
+  border-radius: 7px !important;
+  color: var(--rt-text) !important;
+  padding: 10px 12px !important;
+  margin: 8px 0 !important;
+}
+
+.rt-post-content hr.post-hr,
+.rt-comment-body hr.post-hr {
+  border: none !important;
+  border-top: 1px solid var(--rt-border) !important;
+  margin: 10px 0 !important;
+}
+
+/* Chips for selected categories + a cleaner description without excess frames */
+.rt-cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--rt-surface-alt);
+  border: 1px solid var(--rt-border);
+  color: var(--rt-text-muted);
+}
+
+.rt-chip-removable {
+  background: var(--rt-accent-soft);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: var(--rt-accent-hover);
+}
+
+.rt-chip-removable button {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.rt-chip-removable button:hover {
+  color: #ffffff;
+}
+
+/* Trim redundant frames inside the post description (.rt-post-content) */
+.rt-post-content {
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+}
+
+.rt-post-content .post-box,
+.rt-post-content .post-box-center,
+.rt-comment-body .post-box,
+.rt-comment-body .post-box-center {
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 0 !important;
+  margin: 4px 0 !important;
+}
+
+.rt-post-content fieldset,
+.rt-comment-body fieldset {
+  background: var(--rt-surface) !important;
+  border: 1px solid var(--rt-border) !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  margin: 8px 0 !important;
+}
+
+.rt-post-content fieldset fieldset,
+.rt-post-content .sp-body fieldset {
+  background: transparent !important;
+  border: none !important;
+  padding: 4px 0 !important;
+}
+
+.rt-post-content .q-wrap,
+.rt-comment-body .q-wrap {
+  border: none !important;
+  border-left: 3px solid var(--rt-accent) !important;
+  border-radius: 0 6px 6px 0 !important;
+  background: var(--rt-surface) !important;
+}
+
+.rt-post-content .c-wrap,
+.rt-comment-body .c-wrap {
+  border: none !important;
+  background: var(--rt-bg) !important;
+  border-radius: 8px !important;
+}
+
+.rt-post-content .c-head,
+.rt-comment-body .c-head {
+  border-bottom: 1px solid var(--rt-border) !important;
+}
+
+.rt-post-content .sp-wrap,
+.rt-comment-body .sp-wrap {
+  border: none !important;
+  border-bottom: 1px solid var(--rt-border) !important;
+  border-radius: 6px !important;
+  background: var(--rt-surface) !important;
+}
+
+.rt-post-content .sp-body,
+.rt-comment-body .sp-body {
+  border-top: none !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+
+.rt-post-content hr.post-hr,
+.rt-comment-body hr.post-hr {
+  opacity: 0.4;
+}
+
+.rt-grid-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--rt-surface);
+  border: 1px solid var(--rt-border-strong);
+  border-radius: 8px;
+  padding: 2px 4px;
+}
+
+.rt-grid-controls .rt-select {
+  border: none;
+  padding: 3px 6px;
+  font-size: 11px;
+  background: transparent;
+}
+
+.rt-scale-label {
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 36px;
+  text-align: center;
+  color: var(--rt-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+

@@ -1,0 +1,7 @@
+# Consistent EOL in the repo (Windows does not change lines in source files).
+* text=auto eol=lf
+
+*.svg binary
+*.png binary
+*.zip binary
+*.lock binary

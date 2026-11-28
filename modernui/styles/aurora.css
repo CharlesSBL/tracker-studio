@@ -1,0 +1,59 @@
+/* Ambient Aurora Glow Background (#rt-ambient-bg) */
+.rt-ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+html.rt-classic .rt-ambient-bg { display: none !important; }
+
+.rt-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(85px);
+  opacity: 0.45;
+  will-change: transform;
+}
+
+html[data-rt-theme="light"] .rt-orb { opacity: 0.2; }
+
+.rt-orb.is-1 {
+  width: 560px;
+  height: 560px;
+  top: -120px;
+  left: 12%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.85), transparent 70%);
+}
+
+.rt-orb.is-2 {
+  width: 500px;
+  height: 500px;
+  bottom: -140px;
+  right: 8%;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.8), transparent 70%);
+}
+
+.rt-orb.is-3 {
+  width: 420px;
+  height: 420px;
+  top: 38%;
+  left: 48%;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.7), transparent 70%);
+}
+
+/* Keep the aurora visible when motion is reduced; JS stops movement unless forced. */
+
+/* Keep the ambient layer visible through every app layout wrapper. */
+html.rt-active:not(.rt-classic) #rt-app,
+html.rt-active:not(.rt-classic) #rt-app .rt-app-body,
+html.rt-active:not(.rt-classic) #rt-app .rt-workspace,
+html.rt-active:not(.rt-classic) #rt-app .rt-main-wrap,
+html.rt-active:not(.rt-classic) #rt-app #rt-main {
+  background: transparent !important;
+}
+
+html.rt-active:not(.rt-classic) #rt-ambient-bg { z-index: 0; }
+html.rt-active:not(.rt-classic) #rt-app { position: relative; z-index: 1; }
+
