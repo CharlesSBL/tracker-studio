@@ -387,9 +387,8 @@ html[data-rt-theme="light"] .rt-topbar {
 
 /* Support the tracker: solid old-gold ring on a navy field, heart choreography inside. */
 .rt-support-btn {
-  --rt-bg-1: #061a33;
-  --rt-bg-2: #0d3466;
-  --rt-ring: #a99c6f;
+  --rt-bg-1: #111c35;
+  --rt-ring: #a99c6f6e;
   --rt-heart: #ff3b5c;
   flex: 1 1 auto;
   min-width: 0;
@@ -415,7 +414,7 @@ html[data-rt-theme="light"] .rt-topbar {
   border-radius: 18px;
   background: inherit;
   filter: blur(14px);
-  opacity: 0.22;
+  opacity: 0.12;
   z-index: -1;
   transition: opacity 0.3s;
   animation: rtSupportBreathe 3.2s ease-in-out infinite;
@@ -432,7 +431,7 @@ html[data-rt-theme="light"] .rt-topbar {
   gap: 10px;
   overflow: hidden;
   border-radius: 10px;
-  background: radial-gradient(120% 140% at 50% 0%, var(--rt-bg-2), var(--rt-bg-1));
+  background: var(--rt-bg-1);
 }
 
 .rt-support-label {
@@ -497,7 +496,7 @@ html[data-rt-theme="light"] .rt-topbar {
   text-decoration: none;
 }
 
-.rt-support-btn:hover .rt-support-glow { opacity: 0.45; }
+.rt-support-btn:hover .rt-support-glow { opacity: 0.25; }
 
 .rt-support-btn:hover .rt-support-label {
   letter-spacing: 0.05em;
@@ -528,8 +527,8 @@ html[data-rt-theme="light"] .rt-topbar {
 }
 
 @keyframes rtSupportBreathe {
-  0%, 100% { opacity: 0.2; transform: scale(0.98); }
-  50% { opacity: 0.5; transform: scale(1.02); }
+  0%, 100% { opacity: 0.1; transform: scale(0.98); }
+  50% { opacity: 0.22; transform: scale(1.02); }
 }
 
 @keyframes rtSupportFloat {
