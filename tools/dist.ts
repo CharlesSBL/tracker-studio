@@ -32,6 +32,7 @@ const files = [
   ...script.css,
   "background.js",
   "logo.svg",
+  ...Object.values(manifest.icons ?? {}),
 ];
 
 // Firefox MV3 still expects an event page via background.scripts, and AMO

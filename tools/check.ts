@@ -34,7 +34,7 @@ if (manifest.version !== pkg.version) add("fail", "manifest", `Manifest version 
 if (manifest.manifest_version !== 3) add("fail", "manifest", "manifest_version must be 3");
 
 const script = manifest.content_scripts[0];
-const listed = [...script.js, ...script.css, "background.js", ...(manifest.web_accessible_resources?.flatMap((w: any) => w.resources) ?? [])];
+const listed = [...script.js, ...script.css, "background.js", ...Object.values(manifest.icons ?? {}), ...(manifest.web_accessible_resources?.flatMap((w: any) => w.resources) ?? [])];
 
 for (const path of listed) {
   if (!existsSync(join(EXT, path))) add("fail", "manifest", `Path listed in manifest does not exist: ${path}`);
