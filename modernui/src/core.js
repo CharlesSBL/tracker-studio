@@ -11,6 +11,8 @@
     return !value || BAD_IMAGE_PATH_RE.test(value) || DEAD_IMAGE_HOSTS_RE.test(normalized);
   };
   const STATE_KEY = "rt_state";
+  // Official RuTracker support/donations thread; the topic view gives it a clean presentation.
+  RT.SUPPORT_TOPIC_ID = "6452965";
   const VISITED_KEY = "rt_visited_topics";
   const LANGS = ["ru", "en"];
 
@@ -34,7 +36,9 @@
       openRecentTopics: "Недавно просмотренные", thanks: "Спасибо", favorite: "В избранное", futureDownload: "В будущее",
       verified: "Статус проверки", pinned: "Закреплено", cancel: "Отмена",
       categoriesWord: "разделов", skippedForums: "пропущено разделов (лимиты сервера): {0}",
-      support: "Поддержать RuTracker", supportTitle: "Тема поддержки проекта RuTracker"
+      support: "Поддержать RuTracker", supportTitle: "Тема поддержки проекта RuTracker",
+      supportHowTitle: "Как поддержать RuTracker", supportHowNote: "Кошельки взяты из официального первого поста этой темы. Скопируйте адрес кнопкой и сверьте первые и последние символы перед переводом.",
+      copy: "Скопировать", copied: "Скопировано"
     },
     en: {
       appName: "Tracker Studio", home: "Home", tracker: "Tracker", bookmarks: "Bookmarks",
@@ -55,7 +59,9 @@
       openRecentTopics: "Recently viewed", thanks: "Thanks", favorite: "Add to bookmarks", futureDownload: "Add to future",
       verified: "Verification status", pinned: "Pinned", cancel: "Cancel",
       categoriesWord: "categories", skippedForums: "skipped sections (server limits): {0}",
-      support: "Support RuTracker", supportTitle: "RuTracker project support thread"
+      support: "Support RuTracker", supportTitle: "RuTracker project support thread",
+      supportHowTitle: "How to support RuTracker", supportHowNote: "The wallets are taken from the official first post of this thread. Copy an address with the button and verify the first and last characters before sending.",
+      copy: "Copy", copied: "Copied"
     }
   };
 

@@ -32,6 +32,23 @@ describe("integration: shell + views render without runtime errors", () => {
     expect(btn.querySelector(".rt-support-label").textContent).toBe(RT.t("support"));
   });
 
+  test("support topic renders a clean donation panel instead of the media gallery", () => {
+    const doc = parseDoc(win, `
+      <div id="topic-title">Помощь Рутрекеру | Донаты | Donations</div>
+      <table id="topic_main">
+        <tbody id="post_1"><tr><td class="poster_info"><p class="nick nick-author">admin</p></td>
+          <td><div class="post_body"><p>Друзья!</p><p><b>BTC bc1qte437aad8t0qy2whfcfysrn72qzg4g0nfmypug</b></p><p><b>ETH 0x08FfbD97009803a2454bFcC1AeA2951bb636Bfdf2</b></p></div></td></tr></tbody>
+      </table>
+      <a class="dl-topic" href="dl.php?t=6452965">dl</a>`,
+      "https://rutracker.org/forum/viewtopic.php?t=6452965");
+    expect(() => RT.views.render("topic", doc, "https://rutracker.org/forum/viewtopic.php?t=6452965")).not.toThrow();
+    const main = RT.shell.getMainEl();
+    expect(main.querySelectorAll(".rt-donate-row").length).toBe(2);
+    expect(main.querySelector(".rt-media-grid")).toBe(null);
+    expect(main.querySelector(".rt-donate-copy")).toBeTruthy();
+    expect(main.textContent).toContain("bc1qte437aad8t0qy2whfcfysrn72qzg4g0nfmypug");
+  });
+
   test("tracker view renders cards and rows from parsed data", () => {
     const doc = parseDoc(win, `
       <table id="tor-tbl"><tbody>

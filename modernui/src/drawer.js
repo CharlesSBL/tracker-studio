@@ -274,9 +274,87 @@
     return new DOMParser().parseFromString(html, "text/html");
   };
 
+  const WALLET_LINE_RE = /^\s*(BTC|ETH|USDT\s*\(TRC20\)|USDT\s*\(ERC20\)|BNB\s*\(BEP20\)|TRX|TON|LTC|BCH|DOGE|SOL|XMR)\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9\-]{20,})\s*$/;
+
+  const fallbackCopy = (text) => {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    try { document.execCommand("copy"); } catch (_) { /* clipboard may be unavailable */ }
+    area.remove();
+  };
+
+  const buildDonatePanel = (postNode) => {
+    const raw = (postNode?.innerHTML || "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/(p|div|li|tr)\s*>/gi, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&amp;/gi, "&");
+    const wallets = raw
+      .split(/\r?\n/)
+      .map((line) => line.replace(/\u00a0/g, " ").trim().match(WALLET_LINE_RE))
+      .filter(Boolean)
+      .map((m) => ({ coin: m[1].replace(/\s+/g, " "), address: m[2] }));
+    if (wallets.length === 0) return null;
+    const panel = el(
+      "div",
+      { className: "rt-donate-panel" },
+      el(
+        "div",
+        { className: "rt-donate-head" },
+        el("span", { className: "rt-donate-icon", text: "♥" }),
+        el("h3", { text: RT.t("supportHowTitle") })
+      ),
+      el("p", { className: "rt-donate-note", text: RT.t("supportHowNote") })
+    );
+    wallets.forEach((w) => {
+      const copyBtn = el("button", {
+        type: "button",
+        className: "rt-donate-copy",
+        text: RT.t("copy"),
+        onClick: () => {
+          const done = () => {
+            copyBtn.textContent = RT.t("copied");
+            copyBtn.classList.add("is-done");
+            setTimeout(() => {
+              copyBtn.textContent = RT.t("copy");
+              copyBtn.classList.remove("is-done");
+            }, 1400);
+          };
+          if (navigator.clipboard?.writeText) {
+            navigator.clipboard.writeText(w.address).then(done, () => {
+              fallbackCopy(w.address);
+              done();
+            });
+          } else {
+            fallbackCopy(w.address);
+            done();
+          }
+        }
+      });
+      panel.appendChild(
+        el(
+          "div",
+          { className: "rt-donate-row" },
+          el("span", { className: "rt-donate-coin", text: w.coin }),
+          el("code", { className: "rt-donate-addr", text: w.address }),
+          copyBtn
+        )
+      );
+    });
+    return panel;
+  };
+
   const renderTopicInto = (container, topic, doc, fallbackItem = null) => {
     container.innerHTML = "";
     const cleanTitle = RT.cleanTitle(topic.title) || topic.title || fallbackItem?.title || "Topic";
+    const isSupportTopic = String(topic.topicId || "") === String(RT.SUPPORT_TOPIC_ID || "");
+    container.classList.toggle("rt-topic-support", isSupportTopic);
     const coverImg = el("img", { className: "rt-topic-cover is-loading", alt: cleanTitle, referrerPolicy: "no-referrer" });
     coverImg.addEventListener("load", () => {
       coverImg.classList.remove("is-loading");
@@ -341,7 +419,8 @@
         )
       : null;
 
-    if (topic.coverUrl && !RT.isBlockedImageUrl(topic.coverUrl)) {
+    if (isSupportTopic) setCoverSrc("");
+    else if (topic.coverUrl && !RT.isBlockedImageUrl(topic.coverUrl)) {
       setCoverSrc(topic.coverUrl);
     } else if (topic.topicId) {
       RT.db.get("covers", topic.topicId).then((cached) => {
@@ -423,7 +502,7 @@
       el(
         "section",
         { className: "rt-topic-hero" },
-        coverImg,
+        isSupportTopic ? null : coverImg,
         el("div", {}, authorBar, el("h1", { className: "rt-topic-title", text: topic.title || cleanTitle }), pills, actions)
       )
     );
@@ -448,13 +527,15 @@
 
     // 1. Overview & media tab
     const mediaGrid = el("div", { className: "rt-media-grid" });
-    for (let i = 0; i < 5; i += 1) {
-      mediaGrid.appendChild(el("div", { className: "rt-media-card rt-skeleton", "aria-hidden": "true" }));
+    if (!isSupportTopic) {
+      for (let i = 0; i < 5; i += 1) {
+        mediaGrid.appendChild(el("div", { className: "rt-media-card rt-skeleton", "aria-hidden": "true" }));
+      }
+      tabOverviewPane.appendChild(mediaGrid);
     }
-    tabOverviewPane.appendChild(mediaGrid);
 
     const forumName = fallbackItem?.forumName || topic.breadcrumbs?.[topic.breadcrumbs.length - 1]?.text || "";
-    RT.covers.fetchMediaForTopic(cleanTitle, forumName).then(({ video, images }) => {
+    if (!isSupportTopic) RT.covers.fetchMediaForTopic(cleanTitle, forumName).then(({ video, images }) => {
       if (!mediaGrid.isConnected) return;
       const gallery = [];
       if (video) gallery.push(video);
@@ -508,6 +589,10 @@
       });
     }).catch(() => mediaGrid.remove());
 
+    if (isSupportTopic) {
+      const donatePanel = buildDonatePanel(topic.postBodyNode);
+      if (donatePanel) tabOverviewPane.appendChild(donatePanel);
+    }
     tabOverviewPane.appendChild(el("div", { className: "rt-post-content" }, preparePostDom(topic.postBodyNode, topic.coverUrl)));
 
     // 2. File list tab (lazy loading)
