@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Privacy & permissions
+    url: https://github.com/CharlesSBL/tracker-studio/blob/main/PRIVACY.md
+    about: What stays local in your browser and what goes out.
+  - name: Install guide
+    url: https://github.com/CharlesSBL/tracker-studio#установка-за-30-секунд
+    about: Chrome / Edge / Firefox / Safari in 30 seconds.
