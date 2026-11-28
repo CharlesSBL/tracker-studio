@@ -168,29 +168,34 @@
     if (document.getElementById("rt-app")) return;
 
     const user = RT.parser.parseUser(doc);
-    const themeBtn = el("button", {
-      type: "button",
-      className: "rt-btn rt-btn-sm",
-      onClick: () => {
-        RT.state.theme = RT.state.theme === "dark" ? "light" : "dark";
-        RT.saveState();
-        applyTheme();
-        themeBtn.textContent = RT.state.theme === "dark" ? "☀️" : "🌙";
-        themeBtn.title = RT.state.theme === "dark" ? RT.t("lightTheme") : RT.t("darkTheme");
-      }
-    });
 
-    const langBtn = el("button", {
-      type: "button",
-      className: "rt-btn rt-btn-sm",
-      onClick: () => {
-        const order = ["ru", "en"];
-        const next = order[(order.indexOf(RT.state.lang) + 1) % order.length];
-        RT.state.lang = next;
-        RT.saveState();
-        RT.applyLanguage();
-      }
+    const menuItem = (onClick) => {
+      const iconEl = el("span", { className: "rt-user-menu-icon" });
+      const labelEl = el("span", { className: "rt-user-menu-label" });
+      const stateEl = el("span", { className: "rt-user-menu-state" });
+      const btn = el("button", { type: "button", className: "rt-user-menu-item", onClick }, iconEl, labelEl, stateEl);
+      return { btn, iconEl, labelEl, stateEl };
+    };
+    const themeItem = menuItem(() => {
+      RT.state.theme = RT.state.theme === "dark" ? "light" : "dark";
+      RT.saveState();
+      applyTheme();
+      syncLabels();
     });
+    const langItem = menuItem(() => {
+      const order = ["ru", "en"];
+      RT.state.lang = order[(order.indexOf(RT.state.lang) + 1) % order.length];
+      RT.saveState();
+      RT.applyLanguage();
+    });
+    const logoutItem = menuItem(() => {
+      // The tracker logs out through a POST form (its own post2url helper), not a link.
+      const form = el("form", { method: "POST", action: "login.php" },
+        el("input", { type: "hidden", name: "logout", value: "1" }));
+      document.body.appendChild(form);
+      form.submit();
+    });
+    const classicItem = menuItem(() => setClassicMode(true));
 
     const navDefs = [
       { href: "index.php", icon: "🏠", key: "home", match: ["home"] },
@@ -211,22 +216,6 @@
     const recentTitleEl = el("div", { className: "rt-sidebar-title" });
     recentListEl = el("div", { className: "rt-sidebar-mini-list" });
 
-    const classicBtn = el("button", {
-      type: "button",
-      className: "rt-user-menu-item",
-      onClick: () => setClassicMode(true)
-    });
-    const animationsBtn = el("button", {
-      type: "button",
-      className: "rt-user-menu-item",
-      onClick: () => {
-        const systemBlocked = RT.fx?.isSystemReducedMotion?.() && !RT.state.forceAnimations;
-        if (systemBlocked) RT.fx?.setEnabled?.(true, { force: true });
-        else RT.fx?.setEnabled?.(!RT.state.animations, { force: RT.state.forceAnimations });
-        syncLabels();
-      }
-    });
-
     const pmBtn = user.pmUrl
       ? el("a", {
           href: user.pmUrl,
@@ -237,17 +226,43 @@
 
     const displayNick = user.nick || "Guest";
     const initials = displayNick.trim().slice(0, 1).toUpperCase() || "?";
-    const userMenu = el("div", { className: "rt-user-menu rt-hidden" }, themeBtn, langBtn, animationsBtn, classicBtn);
-    const userButton = el(
-      "button",
-      { type: "button", className: "rt-user-trigger", title: displayNick, onClick: () => userMenu.classList.toggle("rt-hidden") },
-      el("span", { className: "rt-user-avatar", text: initials }),
-      el("span", { className: "rt-user-trigger-name", text: displayNick }),
-      el("span", { className: "rt-user-caret", text: "▾" })
-    );
+    let userMenu = null;
+    let userButton;
+    if (user.nick) {
+      userMenu = el(
+        "div",
+        { className: "rt-user-menu rt-hidden" },
+        el("div", { className: "rt-user-menu-head" },
+          el("span", { className: "rt-user-avatar", text: initials }),
+          el("div", { className: "rt-user-menu-id" },
+            el("div", { className: "rt-user-menu-nick", text: displayNick }),
+            user.profileUrl ? el("a", { className: "rt-user-menu-profile", href: user.profileUrl, text: RT.t("profileWord") }) : null
+          )
+        ),
+        el("div", { className: "rt-user-menu-sep" }),
+        themeItem.btn,
+        langItem.btn,
+        el("div", { className: "rt-user-menu-sep" }),
+        classicItem.btn,
+        user.canLogout ? logoutItem.btn : null
+      );
+      userButton = el(
+        "button",
+        { type: "button", className: "rt-user-trigger", title: displayNick, onClick: () => userMenu.classList.toggle("rt-hidden") },
+        el("span", { className: "rt-user-avatar", text: initials }),
+        el("span", { className: "rt-user-trigger-name", text: displayNick }),
+        el("span", { className: "rt-user-caret", text: "▾" })
+      );
+    } else {
+      userButton = el(
+        "button",
+        { type: "button", className: "rt-user-trigger is-guest", onClick: () => RT.navigate("index.php") },
+        el("span", { className: "rt-user-trigger-name" })
+      );
+    }
     const userArea = el("div", { className: "rt-user-area" }, pmBtn, userButton, userMenu);
     document.addEventListener("click", (event) => {
-      if (!userArea.contains(event.target)) userMenu.classList.add("rt-hidden");
+      if (userMenu && !userArea.contains(event.target)) userMenu.classList.add("rt-hidden");
     });
 
     const sidebar = el(
@@ -363,18 +378,25 @@
     document.body.appendChild(returnBtn);
 
     const syncLabels = () => {
-      themeBtn.textContent = RT.state.theme === "dark" ? "☀️" : "🌙";
-      themeBtn.title = RT.state.theme === "dark" ? RT.t("lightTheme") : RT.t("darkTheme");
-      langBtn.textContent = RT.state.lang.toUpperCase();
-      langBtn.title = RT.t("language");
+      themeItem.iconEl.textContent = RT.state.theme === "dark" ? "🌙" : "☀️";
+      themeItem.labelEl.textContent = RT.t("theme");
+      themeItem.stateEl.textContent = RT.t(RT.state.theme === "dark" ? "themeDark" : "themeLight");
+      langItem.iconEl.textContent = "🌐";
+      langItem.labelEl.textContent = RT.t("language");
+      langItem.stateEl.textContent = RT.state.lang.toUpperCase();
+      classicItem.iconEl.textContent = "📄";
+      classicItem.labelEl.textContent = RT.t("classicView");
+      logoutItem.iconEl.textContent = "🚪";
+      logoutItem.labelEl.textContent = RT.t("logoutWord");
       navLinks.forEach(({ labelSpan, key }) => {
         labelSpan.textContent = RT.t(key);
       });
       savedTitleEl.textContent = RT.t("savedFilters");
       recentTitleEl.textContent = RT.t("recentTopics");
-      classicBtn.textContent = `📄 ${RT.t("classicView")}`;
-      const systemBlocked = RT.fx?.isSystemReducedMotion?.() && !RT.state.forceAnimations;
-      animationsBtn.textContent = `✨ ${RT.t(systemBlocked ? "animationsOsBlocked" : RT.state.animations ? "animationsOn" : "animationsOff")}`;
+      if (!user.nick) {
+        userButton.title = RT.t("loginSubmit");
+        userButton.querySelector(".rt-user-trigger-name").textContent = RT.t("loginSubmit");
+      }
       topSearchInput.placeholder = RT.t("searchPlaceholder");
       topSearchClear.title = RT.state.lang === "en" ? "Clear search" : "Очистить поиск";
       topSearchClear.setAttribute("aria-label", topSearchClear.title);

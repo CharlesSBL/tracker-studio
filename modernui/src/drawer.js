@@ -371,11 +371,20 @@
       rel: "noopener noreferrer",
       text: RT.t("donateOrigin")
     });
+    const h1Title = RT.t("donateH1");
+    const h1Accent = RT.t("donateH1Accent");
+    const h1 = el("h1", { className: "rt-donate-h1" });
+    // The accent travels in i18n as a suffix of the headline; highlight it only when it matches.
+    if (h1Title.endsWith(h1Accent)) {
+      h1.append(h1Title.slice(0, -h1Accent.length), el("span", { className: "rt-donate-h1-accent", text: h1Accent }));
+    } else {
+      h1.textContent = h1Title;
+    }
     const page = el(
       "div",
       { className: "rt-donate-page" },
       el("div", { className: "rt-donate-crumbs", text: RT.t("donateCrumbs") }),
-      el("h1", { className: "rt-donate-h1", text: RT.t("donateH1") }),
+      h1,
       el("p", { className: "rt-donate-lead", text: RT.t("donateLead") }),
       el(
         "div",

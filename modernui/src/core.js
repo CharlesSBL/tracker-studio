@@ -21,8 +21,6 @@
       appName: "Tracker Studio", home: "Главная", tracker: "Трекер", bookmarks: "Закладки",
       future: "Будущее", groups: "Группы", savedFilters: "Сохранённые фильтры", recentTopics: "Недавно просмотренные",
       classicView: "Классический вид", search: "Поиск", searchPlaceholder: "Поиск на трекере…",
-      animationsOn: "Анимации: включены", animationsOff: "Анимации: выключены",
-      animationsOsBlocked: "Анимации: выключены системой · нажмите для включения",
       commandPalette: "Палитра команд", theme: "Тема", language: "Язык", lightTheme: "Светлая тема",
       darkTheme: "Тёмная тема", grid: "Сетка", list: "Список", saveFilter: "Сохранить фильтр",
       openFullPage: "Открыть полную страницу", downloadTorrent: "Скачать .torrent", magnet: "Magnet",
@@ -37,7 +35,7 @@
       verified: "Статус проверки", pinned: "Закреплено", cancel: "Отмена",
       categoriesWord: "разделов", skippedForums: "пропущено разделов (лимиты сервера): {0}",
       support: "Поддержать разработчиков RuTracker", supportTitle: "Тема поддержки проекта RuTracker",
-      donateCrumbs: "Трекер / Помощь проекту", donateH1: "Помогите RuTracker остаться бесплатным",
+      donateCrumbs: "Трекер / Помощь проекту", donateH1: "Помогите RuTracker остаться бесплатным!", donateH1Accent: "бесплатным!",
       donateLead: "Форум живёт без навязчивой рекламы, но доходы упали. Любая сумма в криптовалюте, разово или регулярно, помогает оплачивать хостинг и защиту от DDoS.",
       donateTag1: "Бессрочный сбор", donateTag2: "Анонимно", donateTag3: "Только криптовалюта",
       donateStep1: "ШАГ 1 · ВЫБЕРИТЕ МОНЕТУ", donateStep2: "ШАГ 2 · СКОПИРУЙТЕ АДРЕС",
@@ -49,14 +47,12 @@
       donateCardT: "Можно ли картой?", donateCardB: "Платёж картой, особенно в рублях, не анонимен, поэтому пока не принимается. Создайте криптокошелёк (это пара кликов), пополните его картой через обменник и отправьте помощь криптовалютой.",
       donateImportantT: "Важно", donateImportantB: "Помощь засчитывается только при переводе на кошельки, перечисленные на этой странице.",
       donateOrigin: "Оригинальный пост темы со всеми деталями сбора", networkWord: "сеть",
-      copy: "Скопировать", copied: "Скопировано", copyFailed: "Скопируйте адрес вручную"
+      copy: "Скопировать", copied: "Скопировано", copyFailed: "Скопируйте адрес вручную", loginTitle: "Вход в аккаунт", loginUser: "имя", loginPass: "пароль", loginSubmit: "Войти", loginLoading: "Вход…", loginError: "Не удалось войти. Проверьте имя и пароль.", loginRegister: "Регистрация", loginForgot: "Забыли имя или пароль?", themeDark: "Тёмная", themeLight: "Светлая", profileWord: "Профиль", logoutWord: "Выход"
     },
     en: {
       appName: "Tracker Studio", home: "Home", tracker: "Tracker", bookmarks: "Bookmarks",
       future: "Future downloads", groups: "Groups", savedFilters: "Saved filters", recentTopics: "Recently viewed",
       classicView: "Classic view", search: "Search", searchPlaceholder: "Search the tracker…",
-      animationsOn: "Animations: on", animationsOff: "Animations: off",
-      animationsOsBlocked: "Animations: blocked by system · click to enable",
       commandPalette: "Command palette", theme: "Theme", language: "Language", lightTheme: "Light theme",
       darkTheme: "Dark theme", grid: "Grid", list: "List", saveFilter: "Save filter",
       openFullPage: "Open full page", downloadTorrent: "Download .torrent", magnet: "Magnet",
@@ -71,7 +67,7 @@
       verified: "Verification status", pinned: "Pinned", cancel: "Cancel",
       categoriesWord: "categories", skippedForums: "skipped sections (server limits): {0}",
       support: "Support RuTracker", supportTitle: "RuTracker project support thread",
-      donateCrumbs: "Tracker / Support the project", donateH1: "Help RuTracker stay free",
+      donateCrumbs: "Tracker / Support the project", donateH1: "Help RuTracker stay free!", donateH1Accent: "free!",
       donateLead: "The forum lives without pushy ads, but income has dropped. Any crypto amount, once or regularly, helps pay for hosting and DDoS protection.",
       donateTag1: "Endless fundraiser", donateTag2: "Anonymous", donateTag3: "Crypto only",
       donateStep1: "STEP 1 · PICK A COIN", donateStep2: "STEP 2 · COPY THE ADDRESS",
@@ -83,7 +79,7 @@
       donateCardT: "Can I pay by card?", donateCardB: "Card payments, especially in rubles, are not anonymous, so they are not accepted yet. Create a crypto wallet (a couple of clicks), top it up by card via an exchanger and send the help in crypto.",
       donateImportantT: "Important", donateImportantB: "Donations count only when sent to the wallets listed on this page.",
       donateOrigin: "Original thread post with all fundraiser details", networkWord: "network",
-      copy: "Copy", copied: "Copied", copyFailed: "Copy the address manually"
+      copy: "Copy", copied: "Copied", copyFailed: "Copy the address manually", loginTitle: "Sign in", loginUser: "username", loginPass: "password", loginSubmit: "Log in", loginLoading: "Signing in…", loginError: "Could not sign in. Check the username and password.", loginRegister: "Register", loginForgot: "Forgot your name or password?", themeDark: "Dark", themeLight: "Light", profileWord: "Profile", logoutWord: "Sign out"
     }
   };
 
@@ -245,6 +241,16 @@
     const buffer = await response.arrayBuffer();
     const html = new TextDecoder("windows-1251").decode(buffer);
     return new DOMParser().parseFromString(html, "text/html");
+  };
+  // A successful login redirects away from login.php, so the returned quick-login form is the failure marker.
+  RT.login = async (username, password) => {
+    const body = `login_username=${RT.encodeWin1251(username)}&login_password=${RT.encodeWin1251(password)}&login=${RT.encodeWin1251("вход")}`;
+    const doc = await RT.fetchDoc("login.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body
+    });
+    return doc.querySelector("#login-form-quick") ? "error" : "ok";
   };
 
   const ramStores = new Map([["covers", new Map()], ["meta", new Map()]]);

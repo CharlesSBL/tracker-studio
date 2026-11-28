@@ -83,14 +83,14 @@ html.rt-classic #rt-app {
 
 html.rt-classic .rt-return-btn {
   position: fixed;
+  top: 65px;
   right: 18px;
-  bottom: 18px;
   z-index: 99999;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   padding: 9px 14px;
-  border-radius: 999px;
+  border-radius: 25px;
   border: 1px solid var(--rt-accent);
   background: var(--rt-accent);
   color: #ffffff;

@@ -53,6 +53,8 @@ html[data-rt-theme="light"] .rt-user-menu {
 html[data-rt-theme="light"] .rt-topbar-search input { color: var(--rt-text); }
 html[data-rt-theme="light"] .rt-topbar-search input::placeholder { color: var(--rt-text-muted); }
 html[data-rt-theme="light"] .rt-user-trigger:hover { background: var(--rt-surface-alt); }
+html[data-rt-theme="light"] .rt-user-trigger.is-guest { background: var(--rt-surface-alt); border-color: var(--rt-border); color: var(--rt-text); }
+html[data-rt-theme="light"] .rt-user-trigger.is-guest:hover { background: var(--rt-surface-hover); }
 html[data-rt-theme="light"] .rt-user-avatar { background: #dbeafe; color: #1d4ed8; }
 
 html[data-rt-theme="light"] .rt-sidebar {

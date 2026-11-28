@@ -23,6 +23,25 @@ describe("integration: shell + views render without runtime errors", () => {
     expect(win.document.documentElement.classList.contains("rt-active")).toBe(true);
   });
 
+  test("parseUser exposes the logout affordance from the tracker top menu", () => {
+    const loggedIn = RT.parser.parseUser(parseDoc(win, `
+      <span class="top-menu-username-wrap">
+        <img class="log-out-icon" src="x.png" onclick="return post2url('login.php', {logout: 1});">
+        <a id="logged-in-username" href="profile.php?mode=viewprofile&u=1">kratos</a>
+      </span>`, "https://rutracker.org/forum/index.php"));
+    expect(loggedIn.nick).toBe("kratos");
+    expect(loggedIn.canLogout).toBe(true);
+    const guest = RT.parser.parseUser(parseDoc(win, `<div id="top-login-box"></div>`, "https://rutracker.org/forum/index.php"));
+    expect(guest.canLogout).toBe(false);
+  });
+
+  test("guest session shows a login trigger instead of the account menu", () => {
+    const trigger = win.document.querySelector(".rt-user-trigger.is-guest");
+    expect(trigger).toBeTruthy();
+    expect(trigger.textContent).toBe(RT.t("loginSubmit"));
+    expect(win.document.querySelector(".rt-user-menu")).toBe(null);
+  });
+
   test("topbar support button targets the support thread on the current origin (SPA route)", () => {
     const btn = win.document.querySelector(".rt-support-btn");
     expect(btn).toBeTruthy();
@@ -155,5 +174,46 @@ describe("integration: shell + views render without runtime errors", () => {
     expect(browser.document.documentElement.classList.contains("rt-donate-route")).toBe(true);
     expect(browser.document.querySelector(".rt-donate-origin")).toBeTruthy();
     expect(browser.document.querySelector(".rt-donate-copybig")).toBeNull();
+  });
+
+  test("home view shows the guest login card only when the session is absent", () => {
+    const guestDoc = parseDoc(win, `
+      <div id="top-login-box"><form id="login-form-quick"></form></div>
+      <div id="categories-wrap"><div class="category"><h3 class="cat_title"><a href="viewforum.php?f=1">Games</a></h3></div></div>`,
+      "https://rutracker.org/forum/index.php");
+    RT.views.render("home", guestDoc, "https://rutracker.org/forum/index.php");
+    const card = RT.shell.getMainEl().querySelector(".rt-login-card");
+    expect(card).toBeTruthy();
+    expect(card.querySelector("input[name='login_username']")).toBeTruthy();
+    expect(card.querySelector("input[name='login_password']")).toBeTruthy();
+    expect(card.querySelector("a[href='profile.php?mode=register']")).toBeTruthy();
+    expect(card.querySelector("a[href='otp.php']")).toBeTruthy();
+    const loggedInDoc = parseDoc(win, `
+      <span id="logged-in-username">kratos</span>
+      <div id="categories-wrap"><div class="category"><h3 class="cat_title"><a href="viewforum.php?f=1">Games</a></h3></div></div>`,
+      "https://rutracker.org/forum/index.php");
+    RT.views.render("home", loggedInDoc, "https://rutracker.org/forum/index.php");
+    expect(RT.shell.getMainEl().querySelector(".rt-login-card")).toBe(null);
+  });
+
+  test("RT.login posts win1251 credentials to login.php and reads the result from the form marker", async () => {
+    const requested: { url: string; body: string }[] = [];
+    const originalFetch = RT.fetchDoc;
+    RT.fetchDoc = async (url: string, options: { body?: string } = {}) => {
+      requested.push({ url, body: String(options.body || "") });
+      return parseDoc(win, requested.length === 1
+        ? `<form id="login-form-quick"></form>`
+        : `<span id="logged-in-username">kratos</span>`, "https://rutracker.org/forum/login.php");
+    };
+    try {
+      expect(await RT.login("kratos", "пароль")).toBe("error");
+      expect(await RT.login("kratos", "пароль")).toBe("ok");
+    } finally {
+      RT.fetchDoc = originalFetch;
+    }
+    expect(requested[0].url).toBe("login.php");
+    expect(requested[0].body).toContain("login_username=kratos");
+    expect(requested[0].body).toContain(`login_password=${RT.encodeWin1251("пароль")}`);
+    expect(requested[0].body).toContain(`login=${RT.encodeWin1251("вход")}`);
   });
 });

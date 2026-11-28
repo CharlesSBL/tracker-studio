@@ -383,6 +383,14 @@ html.rt-donate-route .rt-breadcrumbs {
   color: var(--rt-text);
 }
 
+.rt-donate-h1-accent {
+  color: #00ffa3;
+}
+
+html[data-rt-theme="light"] .rt-donate-h1-accent {
+  color: #00995e;
+}
+
 .rt-donate-lead {
   margin: 0;
   max-width: 720px;

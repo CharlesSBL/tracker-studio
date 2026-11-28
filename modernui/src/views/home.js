@@ -8,6 +8,59 @@
   // =========================================================
   // 1. Home / Discovery View
   // =========================================================
+  const buildLoginCard = () => {
+    const userInput = el("input", {
+      type: "text", className: "rt-login-input", name: "login_username",
+      placeholder: RT.t("loginUser"), autocomplete: "username"
+    });
+    const passInput = el("input", {
+      type: "password", className: "rt-login-input", name: "login_password",
+      placeholder: RT.t("loginPass"), autocomplete: "current-password"
+    });
+    const submitBtn = el("button", { type: "submit", className: "rt-login-submit", text: RT.t("loginSubmit") });
+    const errorEl = el("div", { className: "rt-login-error", hidden: true });
+    const form = el("form", { className: "rt-login-form" }, userInput, passInput, submitBtn);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const username = userInput.value.trim();
+      const password = passInput.value;
+      if (!username || !password) return;
+      submitBtn.disabled = true;
+      submitBtn.textContent = RT.t("loginLoading");
+      errorEl.hidden = true;
+      const fail = () => {
+        errorEl.textContent = RT.t("loginError");
+        errorEl.hidden = false;
+      };
+      try {
+        if (await RT.login(username, password) === "ok") {
+          location.reload();
+          return;
+        }
+        fail();
+      } catch (_) {
+        fail();
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = RT.t("loginSubmit");
+      }
+    });
+    return el(
+      "section",
+      { className: "rt-login-card" },
+      el("div", { className: "rt-login-head" },
+        el("h2", { className: "rt-login-title", text: RT.t("loginTitle") }),
+        el("div", { className: "rt-login-links" },
+          el("a", { href: "profile.php?mode=register", rel: "nofollow", text: RT.t("loginRegister") }),
+          el("span", { text: "·" }),
+          el("a", { href: "otp.php", rel: "nofollow", text: RT.t("loginForgot") })
+        )
+      ),
+      form,
+      errorEl
+    );
+  };
+
   const renderHome = (doc) => {
     const main = RT.shell.getMainEl();
     if (!main) return;
@@ -16,6 +69,8 @@
     const data = RT.parser.parseHome(doc);
     RT.cache.homeCategories = data.categories;
     RT.shell.setBreadcrumbs([{ text: RT.t("home") }]);
+
+    if (!RT.parser.parseUser(doc).nick) main.appendChild(buildLoginCard());
 
     const filterInput = el("input", {
       type: "text",

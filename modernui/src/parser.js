@@ -96,10 +96,12 @@
   parser.parseUser = (doc) => {
     const user = doc.querySelector("#logged-in-username");
     const pm = doc.querySelector('a[href*="privmsg.php?folder=inbox"]');
+    const logout = doc.querySelector(".log-out-icon, [onclick*='logout']");
     return {
       nick: text(user),
       profileUrl: routeUrl(user, doc.baseURI),
-      pmUrl: routeUrl(pm, doc.baseURI)
+      pmUrl: routeUrl(pm, doc.baseURI),
+      canLogout: Boolean(logout)
     };
   };
 
