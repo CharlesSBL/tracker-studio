@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="brand/logo.svg" width="96" height="96" alt="Tracker Studio logo">
+
 # Tracker Studio
 
 **A modern interface for RuTracker: covers, dark theme, quick view.**
