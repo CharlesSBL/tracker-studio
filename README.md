@@ -1,67 +1,99 @@
 # Tracker Studio
 
-**RuTracker has one of the best catalogs on the internet. And an interface stuck in 2005.**
+> **Дисклеймер:** этот плагин ничего не продвигает и не связан с пиратством. Единственная цель проекта: редактировать HTML-интерфейс страниц RuTracker, то есть менять только то, как сайт выглядит и ощущается. Контент, раздачи и правила сервиса остаются нетронутыми.
 
-Covers instead of rows. Instant previews instead of page reloads. Dark mode instead of a white blindfold. The same tracker you love finally looking like it.
+**У RuTracker один из лучших каталогов в интернете. И интерфейс, застрявший в 2005 году.**
 
-<!-- TODO: Before/After screenshot or a 15s GIF of the Quick Drawer here this is the strongest hook, insert as the first thing under the title -->
+Обложки вместо строк. Мгновенный предпросмотр вместо перезагрузок. Тёмная тема вместо белого экрана. Тот же трекер, который вы любите, наконец выглядящий современно.
 
-Free. Open source. No account, no server, no telemetry. The entire extension runs in your browser, and you can read every line before installing it.
+**До:** классический интерфейс
+
+![Классический RuTracker](photos/before.jpg)
+
+**После:** Tracker Studio
+
+![Tracker Studio](photos/after.jpg)
+
+Бесплатно. Открытый код. Без аккаунта, без сервера, без телеметрии. Всё расширение работает в вашем браузере, и каждую строчку можно прочитать до установки.
 
 ---
 
-## What changes for you
+## Что меняется для вас
 
-🎬 **Browse it like a storefront.** Posters, grids, infinite scroll. Movies, games and music look like a library, not a spreadsheet from last decade.
+🎬 **Листайте как витрину магазина.** Постеры, сетка, бесконечная прокрутка. Фильмы, игры и музыка выглядят как библиотека, а не как таблица из прошлого десятилетия. Предпочитаете таблицу? Один клик, и она на месте:
 
-⚡ **Click a card, not a page.** A quick-view panel slides in with the cover, a YouTube trailer, screenshots, the file list and comments. Close it, and you are exactly where you were. Nothing reloads. Ever.
+![Режим таблицы](photos/table.jpg)
 
-🏆 **Find what's actually popular.** RuTracker refuses to sort by downloads when several categories are selected. Studio politely asks each category one at a time, pauses whenever the server says "too fast", and merges the top 500 locally. The most-downloaded releases across up to 40 categories, in one click.
+⚡ **Клик по карточке, а не по странице.** Панель быстрого просмотра выезжает с обложкой, трейлером YouTube, скриншотами, списком файлов и комментариями. Закрыли, и вы ровно там, где были. Ничего не перезагружается. Никогда.
 
-⌨️ **Ctrl+K does everything.** Jump to any category, search the tracker, switch theme or language, open saved filters. Like a native app.
+![Быстрый просмотр раздачи](photos/item-preview.jpg)
 
-🖼️ **Dead image links, handled.** Old releases are full of dead image hosts that serve ads instead of covers. Studio detects them and finds a real cover through image search.
+🖼️ Скриншоты открываются в полноэкранном просмотрщике с листанием:
 
-🎨 **Make it yours.** Dark or light theme, card size, grid width, animations on/off, Russian or English interface. Everything is remembered locally, on your machine.
+![Просмотр скриншотов](photos/item-photo.jpg)
 
-## Nothing to fear
+🏆 **Находите то, что реально популярно.** RuTracker запрещает сортировку по скачиваниям, когда выбрано несколько разделов. Studio вежливо опрашивает каждый раздел по очереди, делает паузу, когда сервер говорит «слишком быстро», и объединяет топ-500 локально. Самые скачиваемые раздачи по 40 разделам сразу, в один клик.
 
-- **One click back.** The classic RuTracker is always one click away (the ✨ Studio button) and pages like posting and private messages keep the original interface automatically.
-- **Nothing leaves your browser.** Settings and the cover cache stay local (localStorage / IndexedDB). No analytics, no tracking, no backend. Full details: [`PRIVACY.md`](PRIVACY.md).
-- **The server is respected.** Requests are queued two at a time with pauses, and HTTP 429/503 responses trigger exponential backoff. The extension asks, it never hammers.
-- **Permissions you can audit.** google.com / bing.com / youtube.com are requested *solely* to fetch covers and trailers when a release doesn't have its own.
+![Сортировка по нескольким разделам, светлая тема](photos/light-theme.jpg)
 
-## Install in 30 seconds
+Разделы выбираются в удобном дереве категорий с поиском:
 
-**Chrome / Edge** (and any Chromium browser)
+![Дерево категорий](photos/menu.png)
 
-1. Download `tracker-studio-<version>-chrome.zip` from [Releases](https://github.com/CharlesSBL/tracker-studio/releases) and unpack it to a permanent place.
-2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
-3. Click **Load unpacked** and pick the unpacked folder. Reload RuTracker, done.
+⌨️ **Ctrl+K умеет всё.** Перейти в любой раздел, искать по трекеру, переключить тему или язык, открыть сохранённые фильтры. Как в нативном приложении.
+
+🩹 **Мёртвые ссылки на картинки? Решено.** Старые раздачи полны мёртвых фотохостингов, которые отдают рекламу вместо обложек. Studio распознаёт их и находит настоящую обложку через поиск изображений.
+
+🎨 **Настройте под себя.** Тёмная или светлая тема, размер карточек, ширина сетки, анимации вкл/выкл, русский или английский интерфейс. Всё запоминается локально, на вашей машине.
+
+## Почему это безопасно
+
+- **Один клик назад.** Классический RuTracker всегда в одном клике (кнопка ✨ Studio), а страницы вроде posting и личных сообщений автоматически сохраняют оригинальный интерфейс.
+- **Ничего не покидает браузер.** Настройки и кэш обложек остаются локально (localStorage / IndexedDB). Без аналитики, без трекеров, без бэкенда. Подробности: [`PRIVACY.md`](PRIVACY.md).
+- **Сервер уважают.** Запросы идут в очереди по два с паузами, а ответы HTTP 429/503 включают экспоненциальную задержку. Расширение спрашивает, а не долбит.
+- **Разрешения можно проверить.** google.com / bing.com / youtube.com запрашиваются *исключительно* для загрузки обложек и трейлеров, когда в раздаче их нет.
+
+## Установка за 30 секунд
+
+**Chrome / Edge** (и любой Chromium-браузер)
+
+1. Скачайте `tracker-studio-<версия>-chrome.zip` из [Releases](https://github.com/CharlesSBL/tracker-studio/releases) и распакуйте в постоянное место.
+2. Откройте `chrome://extensions` (или `edge://extensions`) и включите **Режим разработчика**.
+3. Нажмите **Загрузить распакованное** и выберите распакованную папку. Перезагрузите RuTracker, готово.
 
 **Firefox**
 
-1. Download `tracker-studio-<version>-firefox.zip` from Releases and unpack it.
-2. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on…**, then pick `manifest.json` from the folder.
-3. Temporary add-ons are removed on restart; a permanent AMO listing is on the way.
+1. Скачайте `tracker-studio-<версия>-firefox.zip` из Releases и распакуйте.
+2. Откройте `about:debugging#/runtime/this-firefox`, нажмите **Загрузить временное дополнение…** и выберите `manifest.json` из папки.
+3. Временные дополнения удаляются при перезапуске; постоянная публикация в AMO уже в планах.
 
-**Safari** requires macOS + Xcode, because Apple does not allow building Safari extensions on Windows or Linux. Download `tracker-studio-<version>-safari.zip` and follow the `SAFARI-BUILD.md` inside (one `xcrun safari-web-extension-converter` command on a Mac).
+**Safari** требует macOS + Xcode: Apple не позволяет собирать расширения Safari на Windows или Linux. Скачайте `tracker-studio-<версия>-safari.zip` и следуйте `SAFARI-BUILD.md` внутри (одна команда `xcrun safari-web-extension-converter` на Mac).
 
 <details>
-<summary><b>For the curious: how it works</b> (no API, no bundler, no framework)</summary>
+<summary><b>Для любопытных: как это работает</b> (без API, без сборщика, без фреймворка)</summary>
 
-RuTracker has no public API, only server-rendered HTML in `windows-1251`. Studio parses the live DOM with pure functions (`Document → Object`), decodes pages through an explicit `TextDecoder`, encodes search POSTs with its own windows-1251 encoder, and routes with `history.pushState`; the old page is only hidden behind a CSS class, never destroyed.
+У RuTracker нет публичного API, только серверный HTML в `windows-1251`. Studio парсит живой DOM чистыми функциями (`Document → Object`), декодирует страницы явным `TextDecoder`, кодирует поисковые POST собственным энкодером windows-1251 и маршрутизирует через `history.pushState`; старая страница лишь скрыта CSS-классом, но не уничтожена.
 
-- **Architecture:** IIFE modules communicating through a single `window.RT` namespace, load order declared in `manifest.json`; styles split into 12 cascade layers. Zero build step: the files in this repo *are* the extension.
-- **Covers:** `IntersectionObserver` loads posters only for visible cards; cache lives in `IndexedDB` (with a RAM fallback), not `localStorage`.
-- **Security:** imported post HTML passes `RT.sanitizeImported()` before touching the live DOM: `on*` attributes, `<script>`, foreign `<iframe>`s and `javascript:` URLs are stripped (XSS via user-generated content is a real vector here).
-- **Quality:** a custom AST-based gate (`tools/check.ts`: manifest vs files, module load order, dead permissions, innerHTML, unsanitized clones, wording) + 32 regression tests on Bun + happy-dom. Run it all: `bun run verify`.
-- **Honest limits:** the parser depends on RuTracker's markup (`#tor-tbl`, `tr.hl-tr`, …). If the tracker changes its templates, individual features fall back to the classic view. Tests hold the contract; they can't replace the live site.
+- **Архитектура:** IIFE-модули, общающиеся через единое пространство имён `window.RT`; порядок загрузки задан в `manifest.json`; стили разбиты на 12 слоёв каскада. Ноль этапа сборки: файлы в этом репозитории и есть расширение.
+- **Обложки:** `IntersectionObserver` подгружает постеры только для видимых карточек; кэш живёт в `IndexedDB` (с RAM-фолбэком), а не в `localStorage`.
+- **Безопасность:** импортированный HTML постов проходит `RT.sanitizeImported()` перед попаданием в живой DOM: атрибуты `on*`, `<script>`, чужие `<iframe>` и `javascript:`-ссылки вырезаются (XSS через пользовательский контент здесь реальный вектор).
+- **Качество:** собственная AST-проверка (`tools/check.ts`: manifest против файлов, порядок загрузки модулей, мёртвые разрешения, innerHTML, несанитизированные клоны, словарь) + 32 регрессионных теста на Bun + happy-dom. Запустить всё: `bun run verify`.
+- **Честные ограничения:** парсер зависит от разметки RuTracker (`#tor-tbl`, `tr.hl-tr`, …). Если трекер поменяет шаблоны, отдельные функции откатятся к классическому виду. Тесты держат контракт, но не заменят живой сайт.
 
 </details>
 
-## License
+## Лицензия
 
-[GPL-3.0-or-later](LICENSE). Unofficial project, not affiliated with RuTracker.org; "RuTracker" is a trademark of its owners. The code processes only publicly available page HTML. It does not contain or distribute any of the service's resources.
+[GPL-3.0-or-later](LICENSE). Неофициальный проект, не связан с RuTracker.org; «RuTracker» является товарным знаком его владельцев. Код обрабатывает только общедоступный HTML страниц. Он не содержит и не распространяет ресурсы сервиса.
 
-*Use in accordance with the service's terms and applicable law.*
+*Используйте в соответствии с правилами сервиса и применимым законодательством.*
+
+## Рост проекта
+
+[![Star History Chart](https://api.star-history.com/svg?repos=CharlesSBL/tracker-studio&type=Date)](https://star-history.com/#CharlesSBL/tracker-studio&Date)
+
+| Дата | ⭐ Звёзды | 📥 Скачивания релиза |
+|---|---|---|
+| 28.11.2026 | 0 | релиз готовится |
+
+График строится автоматически, таблица обновляется вручную по мере роста. Если проект полезен, поставьте звезду: это помогает другим найти его.

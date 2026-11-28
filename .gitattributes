@@ -3,5 +3,6 @@
 
 *.svg binary
 *.png binary
+*.jpg binary
 *.zip binary
 *.lock binary
