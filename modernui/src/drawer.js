@@ -274,7 +274,30 @@
     return new DOMParser().parseFromString(html, "text/html");
   };
 
-  const WALLET_LINE_RE = /^\s*(BTC|ETH|USDT\s*\(TRC20\)|USDT\s*\(ERC20\)|BNB\s*\(BEP20\)|TRX|TON|LTC|BCH|DOGE|SOL|XMR)\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9\-]{20,})\s*$/;
+  const WALLET_LINE_RE = /^\s*(BTC|ETH|USDT\s*\(TRC20\)|USDT\s*\(ERC20\)|BNB\s*\(BEP20\)|TRX|TRON|TON|LTC|BCH|DOGE|SOL|XMR|ADA|XRP|DOT|ATOM|AVAX|MATIC|USDT)\s*[:：]?\s*([A-Za-z0-9][A-Za-z0-9\-]{20,})\s*$/;
+
+  const COIN_META = {
+    BTC: { name: "Bitcoin", network: "Bitcoin" },
+    ETH: { name: "Ethereum", network: "Ethereum" },
+    "USDT(TRC20)": { name: "Tether", network: "Tron" },
+    "USDT(ERC20)": { name: "Tether", network: "Ethereum" },
+    USDT: { name: "Tether", network: "Tron" },
+    "BNB(BEP20)": { name: "BNB", network: "BSC" },
+    TRX: { name: "Tron", network: "Tron" },
+    TRON: { name: "Tron", network: "Tron" },
+    TON: { name: "Toncoin", network: "TON" },
+    LTC: { name: "Litecoin", network: "Litecoin" },
+    BCH: { name: "Bitcoin Cash", network: "Bitcoin Cash" },
+    DOGE: { name: "Dogecoin", network: "Dogecoin" },
+    SOL: { name: "Solana", network: "Solana" },
+    XMR: { name: "Monero", network: "Monero" },
+    ADA: { name: "Cardano", network: "Cardano" },
+    XRP: { name: "Ripple", network: "Ripple" },
+    DOT: { name: "Polkadot", network: "Polkadot" },
+    ATOM: { name: "Atom", network: "Cosmos" },
+    AVAX: { name: "Avalanche", network: "Avalanche" },
+    MATIC: { name: "Polygon", network: "Polygon" }
+  };
 
   const fallbackCopy = (text) => {
     const area = document.createElement("textarea");
@@ -288,73 +311,178 @@
     area.remove();
   };
 
-  const buildDonatePanel = (postNode) => {
+  const parseWallets = (postNode) => {
     const raw = (postNode?.innerHTML || "")
       .replace(/<br\s*\/?>/gi, "\n")
       .replace(/<\/(p|div|li|tr)\s*>/gi, "\n")
       .replace(/<[^>]+>/g, "")
       .replace(/&nbsp;/gi, " ")
       .replace(/&amp;/gi, "&");
-    const wallets = raw
+    return raw
       .split(/\r?\n/)
       .map((line) => line.replace(/\u00a0/g, " ").trim().match(WALLET_LINE_RE))
       .filter(Boolean)
-      .map((m) => ({ coin: m[1].replace(/\s+/g, " "), address: m[2] }));
-    if (wallets.length === 0) return null;
-    const panel = el(
+      .map((m) => {
+        const coin = m[1].replace(/\s+/g, "");
+        const base = coin.replace(/\([^)]*\)/, "");
+        const meta = COIN_META[coin] || COIN_META[base] || { name: base, network: base };
+        return { coin, base, address: m[2], name: meta.name, network: meta.network };
+      });
+  };
+
+  const makeCopyButton = (className, idleKey, getAddress) => {
+    const btn = el("button", { type: "button", className, text: RT.t(idleKey) });
+    btn.addEventListener("click", () => {
+      const address = getAddress();
+      const done = () => {
+        btn.textContent = RT.t("copied");
+        btn.classList.add("is-done");
+        setTimeout(() => {
+          btn.textContent = RT.t(idleKey);
+          btn.classList.remove("is-done");
+        }, 1400);
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(address).then(done, () => {
+          fallbackCopy(address);
+          done();
+        });
+      } else {
+        fallbackCopy(address);
+        done();
+      }
+    });
+    return btn;
+  };
+
+  const buildDonatePage = (topic) => {
+    const wallets = parseWallets(topic.postBodyNode);
+    const originLink = el("a", {
+      className: "rt-donate-origin",
+      href: `viewtopic.php?t=${RT.SUPPORT_TOPIC_ID}`,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      text: RT.t("donateOrigin")
+    });
+    const page = el(
       "div",
-      { className: "rt-donate-panel" },
+      { className: "rt-donate-page" },
+      el("div", { className: "rt-donate-crumbs", text: RT.t("donateCrumbs") }),
+      el("h1", { className: "rt-donate-h1", text: RT.t("donateH1") }),
+      el("p", { className: "rt-donate-lead", text: RT.t("donateLead") }),
       el(
         "div",
-        { className: "rt-donate-head" },
-        el("span", { className: "rt-donate-icon", text: "♥" }),
-        el("h3", { text: RT.t("supportHowTitle") })
-      ),
-      el("p", { className: "rt-donate-note", text: RT.t("supportHowNote") })
+        { className: "rt-donate-tags" },
+        el("span", { className: "rt-donate-tag", text: RT.t("donateTag1") }),
+        el("span", { className: "rt-donate-tag", text: RT.t("donateTag2") }),
+        el("span", { className: "rt-donate-tag", text: RT.t("donateTag3") })
+      )
     );
+    if (wallets.length === 0) {
+      page.appendChild(
+        el("div", { className: "rt-donate-warn" },
+          el("b", { text: RT.t("donateWarnTitle") }),
+          el("span", { text: ` ${RT.t("donateEmpty")}` }))
+      );
+      page.appendChild(originLink);
+      return page;
+    }
+    const bases = [];
     wallets.forEach((w) => {
-      const copyBtn = el("button", {
-        type: "button",
-        className: "rt-donate-copy",
-        text: RT.t("copy"),
-        onClick: () => {
-          const done = () => {
-            copyBtn.textContent = RT.t("copied");
-            copyBtn.classList.add("is-done");
-            setTimeout(() => {
-              copyBtn.textContent = RT.t("copy");
-              copyBtn.classList.remove("is-done");
-            }, 1400);
-          };
-          if (navigator.clipboard?.writeText) {
-            navigator.clipboard.writeText(w.address).then(done, () => {
-              fallbackCopy(w.address);
-              done();
-            });
-          } else {
-            fallbackCopy(w.address);
-            done();
-          }
-        }
-      });
-      panel.appendChild(
+      if (!bases.includes(w.base)) bases.push(w.base);
+    });
+    let selected = wallets[0];
+    const nameEl = el("b", { className: "rt-donate-selname" });
+    const netEl = el("span", { className: "rt-donate-selnet" });
+    const addrEl = el("code", { className: "rt-donate-address" });
+    const chipBtns = [];
+    const selectWallet = (w) => {
+      selected = w;
+      nameEl.textContent = w.name;
+      netEl.textContent = `${w.base} · ${RT.t("networkWord")} ${w.network}`;
+      addrEl.textContent = w.address;
+      chipBtns.forEach((c) => c.classList.toggle("is-on", c.dataset.base === w.base));
+    };
+    const chips = el("div", { className: "rt-donate-chips" });
+    bases.forEach((base) => {
+      const chip = el("button", { type: "button", className: "rt-donate-chip", text: base });
+      chip.dataset.base = base;
+      chip.addEventListener("click", () => selectWallet(wallets.find((x) => x.base === base)));
+      chipBtns.push(chip);
+      chips.appendChild(chip);
+    });
+    const card = el(
+      "div",
+      { className: "rt-donate-card" },
+      el("div", { className: "rt-donate-step", text: RT.t("donateStep1") }),
+      chips,
+      el("div", { className: "rt-donate-step", text: RT.t("donateStep2") }),
+      el(
+        "div",
+        { className: "rt-donate-addrrow" },
+        el(
+          "div",
+          { className: "rt-donate-addrcol" },
+          el("div", { className: "rt-donate-selrow" }, nameEl, netEl),
+          addrEl,
+          makeCopyButton("rt-donate-copybig", "copyAddress", () => selected.address)
+        ),
+        el("div", { className: "rt-donate-qr", text: RT.t("donateQr") })
+      ),
+      el("div", { className: "rt-donate-warn" },
+        el("b", { text: RT.t("donateWarnTitle") }),
+        el("span", { text: ` ${RT.t("donateWarnBody")}` }))
+    );
+    const walletGrid = el("div", { className: "rt-donate-wallets" });
+    wallets.forEach((w) => {
+      walletGrid.appendChild(
         el(
           "div",
           { className: "rt-donate-row" },
-          el("span", { className: "rt-donate-coin", text: w.coin }),
+          el("div", { className: "rt-donate-rowhead" },
+            el("b", { className: "rt-donate-coin", text: w.base }),
+            el("span", { className: "rt-donate-net", text: w.network })),
           el("code", { className: "rt-donate-addr", text: w.address }),
-          copyBtn
+          makeCopyButton("rt-donate-copy", "copy", () => w.address)
         )
       );
     });
-    return panel;
+    const left = el(
+      "div",
+      { className: "rt-donate-left" },
+      card,
+      el("div", {},
+        el("h2", { className: "rt-donate-all-h", text: RT.t("donateAll") }),
+        el("p", { className: "rt-donate-all-p", text: RT.t("donateAllSub") })),
+      walletGrid
+    );
+    const side = el(
+      "div",
+      { className: "rt-donate-side" },
+      el("div", { className: "rt-donate-sidecard" },
+        el("h3", { text: RT.t("donateWhyT") }),
+        el("p", { text: RT.t("donateWhyB") })),
+      el("div", { className: "rt-donate-sidecard" },
+        el("h3", { text: RT.t("donateCardT") }),
+        el("p", { text: RT.t("donateCardB") })),
+      el("div", { className: "rt-donate-sidecard is-warn" },
+        el("h3", { text: RT.t("donateImportantT") }),
+        el("p", { text: RT.t("donateImportantB") })),
+      originLink
+    );
+    page.appendChild(el("div", { className: "rt-donate-grid" }, left, side));
+    selectWallet(wallets[0]);
+    return page;
   };
 
   const renderTopicInto = (container, topic, doc, fallbackItem = null) => {
     container.innerHTML = "";
     const cleanTitle = RT.cleanTitle(topic.title) || topic.title || fallbackItem?.title || "Topic";
     const isSupportTopic = String(topic.topicId || "") === String(RT.SUPPORT_TOPIC_ID || "");
-    container.classList.toggle("rt-topic-support", isSupportTopic);
+    if (isSupportTopic) {
+      container.replaceChildren(buildDonatePage(topic));
+      return;
+    }
     const coverImg = el("img", { className: "rt-topic-cover is-loading", alt: cleanTitle, referrerPolicy: "no-referrer" });
     coverImg.addEventListener("load", () => {
       coverImg.classList.remove("is-loading");
@@ -419,8 +547,7 @@
         )
       : null;
 
-    if (isSupportTopic) setCoverSrc("");
-    else if (topic.coverUrl && !RT.isBlockedImageUrl(topic.coverUrl)) {
+    if (topic.coverUrl && !RT.isBlockedImageUrl(topic.coverUrl)) {
       setCoverSrc(topic.coverUrl);
     } else if (topic.topicId) {
       RT.db.get("covers", topic.topicId).then((cached) => {
@@ -502,7 +629,7 @@
       el(
         "section",
         { className: "rt-topic-hero" },
-        isSupportTopic ? null : coverImg,
+        coverImg,
         el("div", {}, authorBar, el("h1", { className: "rt-topic-title", text: topic.title || cleanTitle }), pills, actions)
       )
     );
@@ -527,15 +654,13 @@
 
     // 1. Overview & media tab
     const mediaGrid = el("div", { className: "rt-media-grid" });
-    if (!isSupportTopic) {
-      for (let i = 0; i < 5; i += 1) {
-        mediaGrid.appendChild(el("div", { className: "rt-media-card rt-skeleton", "aria-hidden": "true" }));
-      }
-      tabOverviewPane.appendChild(mediaGrid);
+    for (let i = 0; i < 5; i += 1) {
+      mediaGrid.appendChild(el("div", { className: "rt-media-card rt-skeleton", "aria-hidden": "true" }));
     }
+    tabOverviewPane.appendChild(mediaGrid);
 
     const forumName = fallbackItem?.forumName || topic.breadcrumbs?.[topic.breadcrumbs.length - 1]?.text || "";
-    if (!isSupportTopic) RT.covers.fetchMediaForTopic(cleanTitle, forumName).then(({ video, images }) => {
+    RT.covers.fetchMediaForTopic(cleanTitle, forumName).then(({ video, images }) => {
       if (!mediaGrid.isConnected) return;
       const gallery = [];
       if (video) gallery.push(video);
@@ -589,10 +714,6 @@
       });
     }).catch(() => mediaGrid.remove());
 
-    if (isSupportTopic) {
-      const donatePanel = buildDonatePanel(topic.postBodyNode);
-      if (donatePanel) tabOverviewPane.appendChild(donatePanel);
-    }
     tabOverviewPane.appendChild(el("div", { className: "rt-post-content" }, preparePostDom(topic.postBodyNode, topic.coverUrl)));
 
     // 2. File list tab (lazy loading)

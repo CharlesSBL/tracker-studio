@@ -40,6 +40,15 @@
   };
 
   const renderRoute = (route, doc, url, opts = {}) => {
+    let isDonateRoute = false;
+    if (route === "topic") {
+      try {
+        isDonateRoute = new URL(url, location.href).searchParams.get("t") === RT.SUPPORT_TOPIC_ID;
+      } catch (_) {
+        isDonateRoute = false;
+      }
+    }
+    document.documentElement.classList.toggle("rt-donate-route", isDonateRoute);
     RT.shell.setActiveNav(route);
     RT.shell.setBreadcrumbs([{ text: RT.t("home"), url: "index.php" }]);
 
