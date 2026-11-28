@@ -23,6 +23,15 @@ describe("integration: shell + views render without runtime errors", () => {
     expect(win.document.documentElement.classList.contains("rt-active")).toBe(true);
   });
 
+  test("topbar support button targets the support thread on the current origin (SPA route)", () => {
+    const btn = win.document.querySelector(".rt-support-btn");
+    expect(btn).toBeTruthy();
+    const href = btn.getAttribute("href");
+    expect(href).toBe(`${win.location.origin}/forum/viewtopic.php?t=6452965`);
+    expect(RT.parser.detectRoute(href)).toBe("topic");
+    expect(btn.querySelector(".rt-support-label").textContent).toBe(RT.t("support"));
+  });
+
   test("tracker view renders cards and rows from parsed data", () => {
     const doc = parseDoc(win, `
       <table id="tor-tbl"><tbody>

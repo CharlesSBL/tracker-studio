@@ -33,7 +33,8 @@
       switchTheme: "Переключить тему", switchLanguage: "Переключить язык", openSavedFilters: "Открыть сохранённые фильтры",
       openRecentTopics: "Недавно просмотренные", thanks: "Спасибо", favorite: "В избранное", futureDownload: "В будущее",
       verified: "Статус проверки", pinned: "Закреплено", cancel: "Отмена",
-      categoriesWord: "разделов", skippedForums: "пропущено разделов (лимиты сервера): {0}"
+      categoriesWord: "разделов", skippedForums: "пропущено разделов (лимиты сервера): {0}",
+      support: "Поддержать RuTracker", supportTitle: "Тема поддержки проекта RuTracker"
     },
     en: {
       appName: "Tracker Studio", home: "Home", tracker: "Tracker", bookmarks: "Bookmarks",
@@ -53,7 +54,8 @@
       switchTheme: "Toggle theme", switchLanguage: "Switch language", openSavedFilters: "Open saved filters",
       openRecentTopics: "Recently viewed", thanks: "Thanks", favorite: "Add to bookmarks", futureDownload: "Add to future",
       verified: "Verification status", pinned: "Pinned", cancel: "Cancel",
-      categoriesWord: "categories", skippedForums: "skipped sections (server limits): {0}"
+      categoriesWord: "categories", skippedForums: "skipped sections (server limits): {0}",
+      support: "Support RuTracker", supportTitle: "RuTracker project support thread"
     }
   };
 

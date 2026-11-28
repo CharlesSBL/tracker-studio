@@ -296,11 +296,20 @@
 
     const brand = el("a", { href: "index.php", className: "rt-top-brand" }, el("span", { text: "tracker." }), el("strong", { text: "studio" }));
     const topNav = el("nav", { className: "rt-top-nav" }, navLinks.map((n) => n.node));
+    // Same-origin href on every mirror so the router opens the thread inside the SPA topic view.
+    const supportLabel = el("span", { className: "rt-support-label" });
+    const supportBtn = el(
+      "a",
+      { className: "rt-support-btn", href: `${location.origin}/forum/viewtopic.php?t=6452965`, title: RT.t("supportTitle") },
+      el("span", { className: "rt-support-heart", text: "♥" }),
+      supportLabel
+    );
     const topbar = el(
       "header",
       { className: "rt-topbar" },
       brand,
       topNav,
+      supportBtn,
       el("div", { className: "rt-topbar-search" }, el("span", { text: "🔍" }), topSearchInput, topSearchClear, kbdBtn),
       userArea
     );
@@ -344,6 +353,8 @@
       topSearchClear.title = RT.state.lang === "en" ? "Clear search" : "Очистить поиск";
       topSearchClear.setAttribute("aria-label", topSearchClear.title);
       kbdBtn.title = RT.t("commandPalette");
+      supportLabel.textContent = RT.t("support");
+      supportBtn.title = RT.t("supportTitle");
     };
 
     RT.onLangChange(syncLabels);
