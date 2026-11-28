@@ -1,96 +1,56 @@
 # Tracker Studio
 
-An open-source UI redesign of RuTracker: a media-grid catalog with covers, a quick-view drawer, multi-category download sorting, and a Ctrl+K command palette. 
-- **No backend, no telemetry** — read the code before you install it.
+**RuTracker has one of the best catalogs on the internet. And an interface stuck in 2005.**
+
+Covers instead of rows. Instant previews instead of page reloads. Dark mode instead of a white blindfold. The same tracker you love — finally looking like it.
+
+<!-- TODO: Before/After screenshot or a 15s GIF of the Quick Drawer here — this is the strongest hook, insert as the first thing under the title -->
+
+Free. Open source. No account, no server, no telemetry — the entire extension runs in your browser, and you can read every line before installing it.
 
 ---
 
-## Table of contents
+## What changes for you
 
-- [Tracker Studio](#tracker-studio)
-  - [Table of contents](#table-of-contents)
-  - [Project layout](#project-layout)
-  - [Features](#features)
-  - [Installation](#installation)
-  - [Permissions \& privacy](#permissions--privacy)
-  - [Development: Bun](#development-bun)
-  - [Known limitations](#known-limitations)
-  - [License](#license)
+🎬 **Browse it like a storefront.** Posters, grids, infinite scroll. Movies, games and music look like a library — not a spreadsheet from last decade.
 
----
+⚡ **Click a card, not a page.** A quick-view panel slides in with the cover, a YouTube trailer, screenshots, the file list and comments. Close it — you are exactly where you were. Nothing reloads. Ever.
 
-## Project layout
+🏆 **Find what's actually popular.** RuTracker refuses to sort by downloads when several categories are selected. Studio politely asks each category one at a time, pauses whenever the server says "too fast", and merges the top 500 locally. The most-downloaded releases across up to 40 categories — in one click.
 
-```text
-.
-├── modernui/         # the extension (App Shell + SPA + Quick Drawer)
-│   ├── manifest.json    # MV3: module and CSS cascade load order
-│   ├── background.js    # service worker: covers and trailers (Bing → Google, YouTube)
-│   ├── src/             # IIFE modules communicating through window.RT
-│   │   └── views/       # Home / Catalog / Topic + shared card constructors
-│   └── styles/          # 12 CSS layers in cascade order
-├── tests/               # 30 regression tests (bun test + happy-dom)
-├── tools/               # check.ts (quality gate) and dist.ts (release packaging)
-├── PRIVACY.md           # what stays local, what goes out
-└── LICENSE              # GPL-3.0-or-later
-```
+⌨️ **Ctrl+K does everything.** Jump to any category, search the tracker, switch theme or language, open saved filters. Like a native app.
 
-Zero `node_modules` in the package, zero bundler, zero `import/export` in the extension code — the files in this repo are the final files. `package.json` describes **dev tooling only** (Bun).
+🖼️ **Dead image links, handled.** Old releases are full of dead image hosts that serve ads instead of covers. Studio detects them and finds a real cover through image search.
 
-The app is a full SPA rendered on top of RuTracker's server-rendered HTML without any API: a parser reads the existing DOM, the router uses `history.pushState`, and the old page is only hidden with the `rt-active` class. A **Classic view** toggle and an automatic fallback for `posting.php`, `privmsg.php` and `profile.php` always keep the original site one click away.
+🎨 **Make it yours.** Dark or light theme, card size, grid width, animations on/off, Russian or English interface. Everything is remembered locally, on your machine.
 
-## Features
+## Nothing to fear
 
-- **Storefront-style catalog** — a grid of cards with covers or a table, column switch (2–8 or auto), 75–125% card scale, "Load more" infinite scroll.
-- **Download sorting across multiple categories at once** — RuTracker only sorts within a single subforum; Studio queries up to 40 forums in batches of 2 (a queue with a 180 ms gap), merges by topic ID, deduplicates and sorts locally up to 500 results. Server limits are respected: on HTTP 429/503 the queue pauses and retries with exponential backoff.
-- **Quick View drawer** — clicking a card opens a panel with the cover, a YouTube trailer, screenshots, parameters, the file list and comments (author and staff posts expanded, the rest collapsed) without losing your place in the list.
-- **Ctrl+K command palette** — jump to a forum by name, search the tracker, toggle theme/language/classic mode, open saved filters and recently viewed topics.
-- **Best-effort covers** — first the image from the first post; when missing or served by a dead image host (radikal and friends return HTTP 200 with an ad), the service worker is asked for Bing → Google results.
-- **Themes and accessibility** — dark/light, high contrast, `prefers-reduced-motion` plus a separate animation toggle (aurora, card entrances) with the decision persisted.
+- **One click back.** The classic RuTracker is always one click away (the ✨ Studio button) — and pages like posting and private messages keep the original interface automatically.
+- **Nothing leaves your browser.** Settings and the cover cache stay local (localStorage / IndexedDB). No analytics, no tracking, no backend. Full details: [`PRIVACY.md`](PRIVACY.md).
+- **The server is respected.** Requests are queued two at a time with pauses, and HTTP 429/503 responses trigger exponential backoff. The extension asks — it never hammers.
+- **Permissions you can audit.** google.com / bing.com / youtube.com are requested *solely* to fetch covers and trailers when a release doesn't have its own.
 
-## Installation
+## Install in 30 seconds
 
-1. Download `tracker-studio-<version>.zip` from [Releases](../../releases) and unpack it to a permanent location.
+1. Download `tracker-studio-1.0.0.zip` from [Releases](https://github.com/CharlesSBL/tracker-studio/releases) and unpack it to a permanent place.
 2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
-3. Click **Load unpacked** and point at the `modernui` folder.
+3. Click **Load unpacked** and pick the `modernui` folder. Reload RuTracker — done.
 
-**Firefox (AMO):** the package requires a manifest variant with `background.scripts` instead of `background.service_worker`; the port has not been verified live yet.
+A Firefox (AMO) listing is planned.
 
-## Permissions & privacy
+<details>
+<summary><b>For the curious: how it works</b> — no API, no bundler, no framework</summary>
 
-| Permission / host | Why |
-|---|---|
-| *(no `permissions`)* | State lives in the RuTracker domain's `localStorage`, the cover cache in `IndexedDB` — no privileged extension API is used |
-| `*://rutracker.org/*`, `*.net`, `*.nl` (+ subdomains) | Injecting CSS/JS and fetching topic HTML (cover, files, comments) |
-| `*://*.google.com/*` | Image search: gallery screenshots, cover fallback |
-| `*://*.bing.com/*` | Card-sized covers (16:9 smart-cropped thumbnail) and video fallback |
-| `*://*.youtube.com/*` | Trailer / gameplay embedded in the drawer and lightbox |
+RuTracker has no public API — only server-rendered HTML in `windows-1251`. Studio parses the live DOM with pure functions (`Document → Object`), decodes pages through an explicit `TextDecoder`, encodes search POSTs with its own windows-1251 encoder, and routes with `history.pushState` — the old page is only hidden behind a CSS class, never destroyed.
 
-**Security & permissions.** The extension requests google.com / bing.com / youtube.com **solely** to fetch covers and trailers when RuTracker doesn't provide them. No telemetry, no backend, 100% open source. All data (settings, cover cache) stays local in your browser (localStorage / IndexedDB) and is never sent anywhere.
+- **Architecture:** IIFE modules communicating through a single `window.RT` namespace, load order declared in `manifest.json`; styles split into 12 cascade layers. Zero build step: the files in this repo *are* the extension.
+- **Covers:** `IntersectionObserver` loads posters only for visible cards; cache lives in `IndexedDB` (with a RAM fallback), not `localStorage`.
+- **Security:** imported post HTML passes `RT.sanitizeImported()` before touching the live DOM — `on*` attributes, `<script>`, foreign `<iframe>`s and `javascript:` URLs are stripped (XSS via user-generated content is a real vector here).
+- **Quality:** a custom AST-based gate (`tools/check.ts`: manifest vs files, module load order, dead permissions, innerHTML, unsanitized clones, wording) + 32 regression tests on Bun + happy-dom. Run it all: `bun run verify`.
+- **Honest limits:** the parser depends on RuTracker's markup (`#tor-tbl`, `tr.hl-tr`, …) — if the tracker changes its templates, individual features fall back to the classic view. Tests hold the contract; they can't replace the live site.
 
-Cover requests go through a queue with **2 parallel requests** and a 180 ms gap; **HTTP 429 / 503** responses pause the queue for 4 s and are retried with growing delay — exponential backoff *respecting server limits*, never circumventing them.
-
-Details: [`PRIVACY.md`](PRIVACY.md).
-
-## Development: Bun
-
-```powershell
-bun install            # dev tools only (happy-dom, acorn); the extension has no dependencies
-bun run tools/check.ts # gate: manifest vs files, syntax, load order, XSS, permissions, wording
-bun test               # 30 selector-contract, sanitization and render tests
-bun run tools/dist.ts  # dist/tracker-studio-<version>.zip from manifest-listed files only
-bun run verify         # check + test + dist in one command
-```
-
-`tools/check.ts` deliberately catches classes of errors invisible in the editor: a file present but missing from the manifest; a dead permission (`storage`, `duckduckgo`); a reference to a module loaded later; `innerHTML` assigned anything but an empty string; a DOM clone without `RT.sanitizeImported`.
-
-## Known limitations
-
-1. **Dependence on RuTracker's markup.** Everything is built on selectors (`#tor-tbl`, `tr.hl-tr`, `td.poster_info`, `#t-tor-stats`, `.sp-wrap`). A template change on the tracker side disables individual features — `main.js` then stays on the classic view. The tests in `tests/` hold the contract but cannot replace a snapshot of the live site.
-2. **Before/after screenshots and GIFs are not in the repo yet.**
-3. **No icons in the manifest** — Chrome requires PNG while the repo only has `logo.svg`.
-4. **The Firefox port is untested** — the API surface is small (two `chrome.runtime` calls); `background.scripts` and `:has()` need live verification.
-5. **Visual QA is done by a human.** No claim about appearance is the result of automatic verification.
+</details>
 
 ## License
 
