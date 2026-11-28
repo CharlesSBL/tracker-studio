@@ -1,103 +1,132 @@
+<div align="center">
+
 # Tracker Studio
 
-*Русская версия: [README.md](README.md)*
+**A modern interface for RuTracker: covers, dark theme, quick view.**
 
-> **Disclaimer:** this plugin promotes nothing and is not affiliated with piracy. The sole purpose of the project is to edit the HTML interface of RuTracker pages, that is, to change only how the site looks and feels. Content, releases and the rules of the service remain untouched.
+[![Version](https://img.shields.io/github/v/release/CharlesSBL/tracker-studio?label=version&color=blue)](https://github.com/CharlesSBL/tracker-studio/releases)
+[![License](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE)
+![Chrome / Edge](https://img.shields.io/badge/Chrome%20%2F%20Edge-✓-brightgreen)
+![Firefox](https://img.shields.io/badge/Firefox-✓-brightgreen)
+![Safari](https://img.shields.io/badge/Safari-macOS-lightgrey)
 
-**RuTracker has one of the best catalogs on the internet. And an interface stuck in 2005.**
+[Русская версия](README.md) · [Install](#install) · [Features](#features) · [Safety](#safety)
 
-Covers instead of rows. Instant preview instead of reloads. A dark theme instead of a white screen. The same tracker you love, finally looking modern.
+</div>
 
-**Before:** the classic interface
+> [!NOTE]
+> This plugin changes **only the appearance** of RuTracker HTML pages. It promotes nothing, is not affiliated with piracy, and does not touch content, releases or the rules of the service.
 
-![Classic RuTracker](photos/before.jpg)
+RuTracker has one of the best catalogs on the internet and an interface stuck in 2005. Tracker Studio fixes that: free, open source, no account, no server, no telemetry. Everything runs in your browser.
 
-**After:** Tracker Studio
+<table>
+  <tr>
+    <th align="center">Before</th>
+    <th align="center">After</th>
+  </tr>
+  <tr>
+    <td><img src="photos/before.jpg" alt="Classic RuTracker"></td>
+    <td><img src="photos/after.jpg" alt="Tracker Studio"></td>
+  </tr>
+</table>
 
-![Tracker Studio](photos/after.jpg)
+## Install
 
-Free. Open source. No account, no server, no telemetry. The whole extension runs in your browser, and every line can be read before installing.
-
----
-
-## What changes for you
-
-🎬 **Browse it like a store shelf.** Posters, a grid, infinite scroll. Movies, games and music look like a library, not a table from the last decade. Prefer a table? One click and it is back:
-
-![Table mode](photos/table.jpg)
-
-⚡ **Click a card, not a page.** A quick-view panel slides in with the cover, a YouTube trailer, screenshots, the file list and comments. Close it and you are exactly where you were. Nothing reloads. Ever.
-
-![Quick view of a release](photos/item-preview.jpg)
-
-🖼️ Screenshots open in a full-screen viewer with paging:
-
-![Screenshot viewer](photos/item-photo.jpg)
-
-🏆 **Find what is actually popular.** RuTracker forbids sorting by downloads when several sections are selected. Studio politely queries each section in turn, pauses when the server says "too fast", and merges the top 500 locally. The most downloaded releases across 40 sections at once, in one click.
-
-![Multi-section sorting, light theme](photos/light-theme.jpg)
-
-Sections are picked in a convenient category tree with search:
-
-![Category tree](photos/menu.png)
-
-⌨️ **Ctrl+K does everything.** Jump to any section, search the tracker, switch theme or language, open saved filters. Like a native app.
-
-🩹 **Dead image links? Solved.** Old releases are full of dead image hosts that serve ads instead of covers. Studio recognizes them and finds the real cover through image search.
-
-🎨 **Make it yours.** Dark or light theme, card size, grid width, animations on/off, Russian or English interface. Everything is remembered locally, on your machine.
-
-## Why it is safe
-
-- **One click back.** Classic RuTracker is always one click away (the ✨ Studio button), and pages like posting and private messages automatically keep the original interface.
-- **Nothing leaves the browser.** Settings and the cover cache stay local (localStorage / IndexedDB). No analytics, no trackers, no backend. Details: [`PRIVACY.md`](PRIVACY.md).
-- **The server is respected.** Requests go in a queue of two with pauses, and HTTP 429/503 responses trigger exponential backoff. The extension asks, it does not hammer.
-- **Permissions are auditable.** google.com / bing.com / youtube.com are requested *solely* to fetch covers and trailers when a release lacks them.
-- **Every mirror works.** .org, .net and .nl are supported equally.
-- **No third-party keys or sign-ups.** Covers and trailers are found automatically, no API keys needed.
-
-## Install in 30 seconds
-
-**Chrome / Edge** (and any Chromium browser)
+<details open>
+<summary><b>Chrome / Edge</b> (and any Chromium browser)</summary>
 
 1. Download `tracker-studio-<version>-chrome.zip` from [Releases](https://github.com/CharlesSBL/tracker-studio/releases) and unpack it to a permanent location.
 2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
-3. Click **Load unpacked** and pick the unpacked folder. Reload RuTracker, done.
+3. Click **Load unpacked** and pick the folder. Reload RuTracker.
 
-**Firefox**
-
-1. Download `tracker-studio-<version>-firefox.zip` from Releases and unpack it.
-2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `manifest.json` from the folder.
-3. Temporary add-ons are removed on restart; permanent publication on AMO is already planned.
-
-**Safari** requires macOS + Xcode: Apple does not allow building Safari extensions on Windows or Linux. Download `tracker-studio-<version>-safari.zip` and follow `SAFARI-BUILD.md` inside (one `xcrun safari-web-extension-converter` command on a Mac).
+</details>
 
 <details>
-<summary><b>For the curious: how it works</b> (no API, no bundler, no framework)</summary>
+<summary><b>Firefox</b></summary>
 
-RuTracker has no public API, only server-side HTML in `windows-1251`. Studio parses the live DOM with pure functions (`Document → Object`), decodes pages with an explicit `TextDecoder`, encodes search POSTs with its own windows-1251 encoder and routes through `history.pushState`; the old page is only hidden by a CSS class, never destroyed.
+1. Download `tracker-studio-<version>-firefox.zip` from Releases and unpack it.
+2. Open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `manifest.json`.
 
-- **Architecture:** IIFE modules communicating through a single `window.RT` namespace; load order is declared in `manifest.json`; styles are split into 12 cascade layers. Zero build step: the files in this repository are the extension.
-- **Covers:** `IntersectionObserver` loads posters only for visible cards; the cache lives in `IndexedDB` (with a RAM fallback), not in `localStorage`.
-- **Security:** imported post HTML passes `RT.sanitizeImported()` before reaching the live DOM: `on*` attributes, `<script>`, foreign `<iframe>` and `javascript:` links are stripped (XSS through user content is a real vector here).
-- **Quality:** a custom AST check (`tools/check.ts`: manifest against files, module load order, dead permissions, innerHTML, unsanitized clones, wording) + 32 regression tests on Bun + happy-dom. Run everything: `bun run verify`.
-- **Honest limits:** the parser depends on RuTracker markup (`#tor-tbl`, `tr.hl-tr`, …). If the tracker changes its templates, individual functions fall back to the classic view. Tests hold the contract but do not replace the live site.
+> [!WARNING]
+> Temporary add-ons are removed when Firefox restarts. Permanent publication on AMO is planned.
+
+</details>
+
+<details>
+<summary><b>Safari</b> (macOS + Xcode only)</summary>
+
+Apple does not allow building Safari extensions on Windows or Linux. Download `tracker-studio-<version>-safari.zip` and follow `SAFARI-BUILD.md` inside (one `xcrun safari-web-extension-converter` command).
+
+</details>
+
+## Features
+
+| | |
+|---|---|
+| 🎬 **A shelf instead of a table** | Posters, grid, infinite scroll. The table stays one click away. |
+| ⚡ **Quick view** | A drawer with cover, YouTube trailer, screenshots, files and comments. No page reloads. |
+| 🖼️ **Screenshot viewer** | Full-screen mode with paging. |
+| 🏆 **Top across several sections** | Polite polling of sections one by one, with pauses and exponential backoff on 429/503; the top 500 is merged locally (up to 40 sections at once). |
+| ⌨️ **Ctrl+K** | Jump to a section, search, switch theme and language, saved filters. |
+| 🩹 **Dead covers** | Replaces ad placeholders from dead image hosts with the real covers. |
+| 🎨 **Settings** | Theme, card size, grid width, animations, Russian or English. Everything is stored locally. |
+
+<details>
+<summary><b>More screenshots</b></summary>
+
+**Table mode**
+
+![Table mode](photos/table.jpg)
+
+**Quick view of a release**
+
+![Quick view of a release](photos/item-preview.jpg)
+
+**Screenshot viewer**
+
+![Screenshot viewer](photos/item-photo.jpg)
+
+**Multi-section sorting (light theme)**
+
+![Multi-section sorting](photos/light-theme.jpg)
+
+**Category tree with search**
+
+![Category tree](photos/menu.png)
+
+</details>
+
+## Safety
+
+- **One click back.** Classic RuTracker is always available (the ✨ Studio button). Pages like posting and private messages keep the original interface.
+- **Everything stays in the browser.** Settings and the cover cache are stored locally (localStorage / IndexedDB), with no analytics and no backend. Details: [`PRIVACY.md`](PRIVACY.md).
+- **Gentle on the server.** Requests go in pairs with pauses; HTTP 429/503 triggers exponential backoff.
+- **Minimal permissions.** No service permissions (permissions: []); google.com, bing.com and youtube.com are needed only to fetch covers and trailers that a release lacks.
+- **No keys or sign-ups.** The .org, .net and .nl mirrors are supported.
+
+<details>
+<summary><b>For the curious: how it works</b></summary>
+
+RuTracker has no public API, only server-side HTML in `windows-1251`. Studio parses the live DOM with pure functions (`Document → Object`), decodes pages via `TextDecoder`, encodes search POSTs with its own windows-1251 encoder and routes through `history.pushState`. The old page is only hidden by a CSS class, never destroyed.
+
+- **Architecture:** IIFE modules in a single `window.RT` namespace, load order declared in `manifest.json`, styles split into 12 cascade layers. No build step: the repository files are the extension.
+- **Covers:** `IntersectionObserver` loads posters only for visible cards; the cache lives in `IndexedDB` (with a RAM fallback).
+- **Security:** imported HTML passes `RT.sanitizeImported()`: `on*` attributes, `<script>`, foreign `<iframe>` and `javascript:` links are stripped.
+- **Quality:** an AST check (`tools/check.ts`) and 32 regression tests on Bun + happy-dom. Run: `bun run verify`.
+- **Limits:** the parser depends on RuTracker markup (`#tor-tbl`, `tr.hl-tr`, …). If templates change, some functions fall back to the classic view.
 
 </details>
 
 ## License
 
-[GPL-3.0-or-later](LICENSE). An unofficial project, not affiliated with RuTracker.org; "RuTracker" is a trademark of its owners. The code only processes publicly available page HTML. It does not contain or distribute the service's resources.
+[GPL-3.0-or-later](LICENSE). An unofficial project, not affiliated with RuTracker.org; "RuTracker" is a trademark of its owners. The code only processes publicly available page HTML and does not distribute the service's resources. Use in accordance with the service rules and applicable law.
 
-*Use in accordance with the service rules and applicable law.*
+---
 
-## Project growth
+<div align="center">
+
+If the project is useful, give it a ⭐: it helps others find it.
 
 [![Star History Chart](https://api.star-history.com/svg?repos=CharlesSBL/tracker-studio&type=Date)](https://star-history.com/#CharlesSBL/tracker-studio&Date)
 
-| Date | ⭐ Stars | 📥 Release downloads |
-|---|---|---|
-| 28.11.2026 | 0 | 0 (v1.0.0) |
-
-The chart builds automatically, the table is updated manually as the project grows. If the project is useful, give it a star: it helps others find it.
+</div>
